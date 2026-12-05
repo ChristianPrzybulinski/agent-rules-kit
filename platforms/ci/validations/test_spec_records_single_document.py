@@ -95,3 +95,17 @@ class RecordParserTest(unittest.TestCase):
         record, = parse_embedded(Path("feature.md"), text)
         self.assertIn(example, record.body)
         self.assertNotIn("Parent history", record.body)
+
+    def test_comment_delimiters_in_matching_inline_code_remain_literal(self) -> None:
+        for example in ("`<!--`", "`` `<!--` ``", "`` <!-- ``` still code ``", "`first line\ncontinued <!--\nlast line`"):
+            with self.subTest(example=example):
+                prefix = "Inline example: " + example + "\n\n"
+                text = prefix + RECORD.replace("The system must preserve text.", prefix)
+                record, = parse_embedded(Path("feature.md"), text)
+                self.assertIn(prefix, record.body)
+                self.assertEqual(record.anchor, "req-f-001")
+
+    def test_unmatched_inline_ticks_do_not_hide_comment_openers(self) -> None:
+        for example in ("`<!--", "`` <!-- `", "` before\n\n<!--\nlater `"):
+            with self.subTest(example=example):
+                self.assertEqual(parse_embedded(Path("feature.md"), "Example: " + example + "\n\n" + RECORD), [])

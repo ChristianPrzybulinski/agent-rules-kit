@@ -54,6 +54,13 @@ class SingleDocumentTest(unittest.TestCase):
         self.assertNotIn("REQ-F-001", spec.reqs)
         self.assertNotIn("features/FEAT-001.md#req-f-001", trace.render_matrix(spec))
 
+    def test_inline_comment_example_preserves_requirement_resolution(self) -> None:
+        text = self.path.read_text(encoding="utf-8")
+        self.path.write_text(text.replace("## Requirements", "Inline example: `<!--`\n\n## Requirements"), encoding="utf-8")
+        result = self.check_spec()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("features/FEAT-001.md#req-f-001", trace.render_matrix(trace.load(self.spec)))
+
     def test_invalid_schema_and_missing_backlink_are_rejected(self) -> None:
         for old, new, expected in (("priority: must", "priority: invalid", "schema requirement"),
                                    ("features: [FEAT-001]", "features: []", "features does not list FEAT-001")):

@@ -72,27 +72,51 @@ def markdown_lines(text: str) -> list[SourceLine]:
     return out
 
 
+def inline_code_end(text: str, start: int, ticks: str) -> int:
+    """Match an exact backtick run within the current Markdown paragraph."""
+    after = start + len(ticks)
+    prefix = text[:start]
+    if (len(prefix) - len(prefix.rstrip("\\"))) % 2:
+        return after
+    paragraph = re.split(r"\n[ \t]*\n|\n(?= {0,3}(?:#{1,6}[ \t]|`{3,}|~{3,}|<!--))", text[after:], maxsplit=1)[0]
+    close = re.search(r"(?<!`)" + ticks + r"(?!`)", paragraph)
+    return after + close.end() if close else after
+
+
 def visible_markdown(text: str) -> str:
-    """Mask HTML comments without moving source spans; fenced text stays literal."""
-    lines, comment, fence = [], False, None
-    for line in text.splitlines(keepends=True):
+    """Mask HTML comments without moving spans; fenced and inline code stays literal."""
+    if "<!--" not in text:
+        return text
+    lines, comment, fence, code_end = [], False, None, -1
+    for source in markdown_lines(text):
+        line = text[source.start:source.end]
         marker = FENCE.match(line.rstrip("\r\n"))
         if fence is not None:
             if marker and marker[1][0] == fence[0] and len(marker[1]) >= len(fence) and not marker[2].strip():
                 fence = None
             lines.append(line)
             continue
-        if not comment and marker:
+        if not comment and marker and source.start >= code_end:
             fence = marker[1]
             lines.append(line)
             continue
         cursor, visible = 0, []
         while cursor < len(line):
-            start = cursor if comment else line.find("<!--", cursor)
+            if source.start + cursor < code_end:
+                end = min(len(line), code_end - source.start)
+                visible.append(line[cursor:end])
+                cursor = end
+                continue
+            token = re.search(r"<!--|`+", line[cursor:]) if not comment else None
+            start = cursor if comment else cursor + token.start() if token else -1
             if start < 0:
                 visible.append(line[cursor:])
                 break
             visible.append(line[cursor:start])
+            if token and token[0].startswith("`"):
+                code_end = inline_code_end(text, source.start + start, token[0])
+                cursor = start
+                continue
             close = line.find("-->", start if comment else start + 4)
             end = len(line) if close < 0 else close + 3
             visible.append(re.sub(r"[^\r\n]", " ", line[start:end]))
