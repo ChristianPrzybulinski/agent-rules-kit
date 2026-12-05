@@ -21,6 +21,9 @@ fi
 
 python3 "$KIT_DIR/platforms/ci/validations/check_kit.py" "$@"
 
+# Reviewed character budgets catch growth that line caps miss (KIT-118).
+python3 "$KIT_DIR/platforms/tools/instruction_budget.py"
+
 # a CHANGELOG line added under a released version fails (KIT-109); the base is the merge base with origin/main, else HEAD^1
 python3 "$KIT_DIR/platforms/tools/check_changelog.py"
 
