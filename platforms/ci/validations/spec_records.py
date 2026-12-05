@@ -203,6 +203,8 @@ def parse_embedded(source: Path, text: str | None = None,
                    loader: Callable = yaml_loader) -> list[EmbeddedRecord]:
     """Read records without changing files; reject malformed fences, IDs and nested records."""
     text = source.read_text(encoding="utf-8") if text is None else text
+    if "spec-record" not in text:
+        return []
     document = RecordSource(source, text, markdown_lines(visible_markdown(text)))
     records, fence = [], None
     skip_until = -1
