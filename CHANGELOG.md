@@ -4,6 +4,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [18.5.0] - 2026-12-05
+
 ### Added
 - KIT-119 (#484): opt-in single-document specifications, selected for fresh projects; embedded records retain existing IDs, schema checks and traceability without separate files. Local decisions and debts stay with the feature; project architecture ADRs and independently maintained shared component contracts remain separate. Existing split projects stay compatible; migration is audited before removing sources.
 
