@@ -79,13 +79,29 @@ class HelperTest(Stubbed):
 
     def test_it_returns_spec_root_and_stacks_and_caches_them_per_session(self):
         self.set_view("specs", {"client": "godot"})
-        want = {"spec_root": "specs", "stacks": {"client": "godot"}}
+        want = {"spec_root": "specs", "stacks": {"client": "godot"}, "rule_paths": {}}
         self.assertEqual(self.hp.view(str(self.project), self.env, "s1"), want)
         self.assertEqual(self.hp.view(str(self.project / "sub"), self.env, "s1"), want, "a subfolder: its git top")
         self.assertEqual(self.runs(), 1, "the second call reads the cache")
         self.assertTrue((self.data / "profile" / "s1.json").is_file())
         self.hp.view(str(self.project), self.env, "s2")
         self.assertEqual(self.runs(), 2, "another session resolves on its own")
+
+    def test_rule_paths_survive_resolution_and_upgrade_an_old_cached_view(self) -> None:
+        self.set_view("specs", {"client": "godot"})
+        raw = self.kit / "platforms/tools/view.json"
+        view = json.loads(raw.read_text(encoding="utf-8"))
+        view["sdd"] = {"rule_paths": {"godot": ["game"]}}
+        raw.write_text(json.dumps(view), encoding="utf-8")
+        found = self.hp.view(str(self.project), self.env, "s1")
+        self.assertEqual(found.get("rule_paths"), {"godot": ["game"]})
+        cache = self.data / "profile/s1.json"
+        entries = json.loads(cache.read_text(encoding="utf-8"))
+        entries[str(self.project)]["view"].pop("rule_paths")
+        cache.write_text(json.dumps(entries), encoding="utf-8")
+        before = self.runs()
+        self.assertEqual(self.hp.view(str(self.project), self.env, "s1"), found)
+        self.assertEqual(self.runs(), before + 1)
 
     def test_a_changed_profile_file_resolves_again(self):
         self.set_view("specs")
@@ -124,7 +140,7 @@ class HelperTest(Stubbed):
     def test_a_cached_view_of_the_wrong_shape_resolves_again(self):
         """#352: a corrupt cache entry gives a view the hooks can read, never a non-dict that crashes them."""
         self.set_view("specs", {"client": "godot"})
-        want = {"spec_root": "specs", "stacks": {"client": "godot"}}
+        want = {"spec_root": "specs", "stacks": {"client": "godot"}, "rule_paths": {}}
         cache = self.data / "profile" / "s1.json"
         self.hp.view(str(self.project), self.env, "s1")
         for bad in ("x", 1, [1], {"spec_root": 1, "stacks": {}}, {"spec_root": "specs", "stacks": []}, {}):

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""guardrails hooks: the project profile keys a hook reads (KIT-087 P2a), `spec_root` and `stacks`, from the kit's
+"""guardrails hooks: the project profile keys a hook reads (KIT-087 P2a), `spec_root`, `stacks` and rule scopes, from the kit's
 resolver, cached per session.
 
 The hooks hard-coded `docs/spec/` and took every `.gd` file as Godot; they now read the project's profile
@@ -66,21 +66,25 @@ def stamp(path):
 
 
 def valid(data):
-    """True when `data` has the view's shape: a dict with a str `spec_root` and a dict `stacks`."""
-    return isinstance(data, dict) and isinstance(data.get("spec_root"), str) and isinstance(data.get("stacks"), dict)
+    """Require the current shape, so a cache from before rule scopes resolves again."""
+    return (isinstance(data, dict) and isinstance(data.get("spec_root"), str)
+            and isinstance(data.get("stacks"), dict) and isinstance(data.get("rule_paths"), dict))
 
 
 def resolve(tool, root):
-    """{'spec_root': str, 'stacks': dict} from the resolver, or None when it fails or prints something else."""
+    """The hook view from the resolver, or None when it fails or prints something else."""
     try:
         result = subprocess.run([sys.executable, "-B", "-S", str(tool), "resolve", "--json", root],
                                 stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=TIMEOUT_S, cwd=root)
         data = json.loads(result.stdout) if result.returncode == 0 else None
     except (OSError, ValueError, subprocess.SubprocessError):
         return None
-    if not valid(data):
+    if not isinstance(data, dict):
         return None
-    return {"spec_root": data["spec_root"], "stacks": data["stacks"]}
+    sdd = data.get("sdd", {})
+    found = {"spec_root": data.get("spec_root"), "stacks": data.get("stacks"),
+             "rule_paths": sdd.get("rule_paths", {}) if isinstance(sdd, dict) else None}
+    return found if valid(found) else None
 
 
 def prune(folder, keep):

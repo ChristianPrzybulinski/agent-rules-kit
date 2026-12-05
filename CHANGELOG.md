@@ -4,6 +4,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+### Fixed
+- KIT-081 amendment: use one effective rule-applicability resolver for hooks and generated project instructions, honoring stack folders, custom spec roots and explicit rule-path overrides while preserving compaction and fail-open behavior.
+
 ## [18.5.0] - 2026-12-05
 
 ### Added

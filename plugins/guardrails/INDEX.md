@@ -101,6 +101,7 @@
 - `hook_profile.py`
 - `hooks.json`
 - `path_rules.py`
+- `rule_applicability.py`
 - `sync-profiles.txt`
 
 Manifests: `.devin-plugin/plugin.json` (Devin) · `.claude-plugin/plugin.json` (Claude) · `plugin.json` (Codex).

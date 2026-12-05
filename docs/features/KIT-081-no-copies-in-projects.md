@@ -380,6 +380,31 @@ What proves the change wrong: a consumer that must stay on an older kit release 
 hook-delivered rule followed less often than the path rule (measured as in KIT-070; for stage 3, the table above, where
 the hook matched the copy on Opus 5.5).
 
+
+### Stage 3 correction — effective applicability (2026-12-05)
+
+[FACT] The owner-approved SDD simplification audit reproduced a remaining Stage 3 gap on `d71e95b`: the hook gave
+stack and protocol rules outside their configured folders and missed a custom `spec_root`, while sync used folder
+prefixes. `ScopedProfileTest` in `test_hooks_path_rules.py` captures the positive and negative paths.
+
+[DECISION] `plugins/guardrails/hooks/rule_applicability.py` now supplies selection and effective globs to the hook and
+`sync-project.sh`. Explicit `sdd.rule_paths` prefixes win over stack folders. The spec rule uses canonical,
+repository-relative `spec_root`; an explicit `rule_paths.spec` still prefixes that pattern. Incidental languages
+remain path-triggered within receiving folders, without an AGENTS block unless declared. Keep the profile resolver,
+fail-open/no-stack behavior, cache invalidation, compaction redelivery, sync preflight and rule bodies; document layout
+(`single` or `split`) does not change applicability. No initializer or historical delivery status is changed.
+
+[FACT] Seven new regression tests failed first on behavior assertions, then passed. The targeted hook/profile/sync,
+AGENTS, initializer and isolation modules passed 169 tests (one existing non-UTF-8 filesystem skip); shared calculation,
+scoped delivery and hook/AGENTS parity passed 16 tests. A serial rerun of both hook modules passed all 86 tests,
+including their unchanged latency checks. ShellCheck on `platforms/tools/sync-project.sh` passed.
+Reproduce the core correction with `python3 -B -m unittest platforms.ci.validations.test_rule_applicability
+platforms.ci.validations.test_hooks_path_rules.ScopedProfileTest
+platforms.ci.validations.test_hooks_profile.HelperTest.test_rule_paths_survive_resolution_and_upgrade_an_old_cached_view
+platforms.ci.validations.test_sync_project.SyncProjectCheckTest.test_custom_spec_root_places_its_block_once_and_removes_the_old_one
+platforms.ci.validations.test_sync_project.SyncProjectCheckTest.test_hook_and_agents_share_scopes_but_incidental_languages_stay_triggered`.
+Native agent activation and context savings remain unverified; these tests prove loader and renderer behavior.
+
 ## Proof
 
 Per stage: `bash platforms/tools/check.sh`, `python3 platforms/tools/run_tests.py --start platforms/ci/validations
@@ -430,3 +455,4 @@ stage 1.
   headers of an `apply_patch` patch (above, CA-1). Open: the per-user hook trust record, then the removal of the
   `AGENTS.md` blocks.
 - 2026-11-22: stage 3 for Codex closed. apply_patch input done (#420); the per-user hook trust record and the removal of the AGENTS.md blocks dropped. The blocks reach Codex with no per-user trust, and Codex skips an untrusted hook silently. Reopen if Codex trusts plugin hooks by default or the blocks cause a measured problem (#443).
+- 2026-12-05: [FACT] corrected Stage 3 effective applicability under the owner-approved seven-proposal SDD audit; the dated amendment above records scoped delivery, canonical spec roots and retained protections. Historical `status: done` is preserved.
