@@ -7,7 +7,7 @@ paths:
   - "**/protocol/**"
 ---
 
-Always/never for the client/server contract: messages, schemas, examples and what is generated from them. The folder is `protocol/` unless `docs/spec/spec.md` names another in `sdd.rule_paths` (`protocol: [game]` scopes this rule to `game/**/protocol/**`). Compatibility, the message file and the four contract checks: skill `sdd-plan`, reference `contract.md`.
+Always/never for the client/server contract: messages, schemas, examples and what is generated from them. The folder is `protocol/` unless `.ai-kit.yaml` names another in `sdd.rule_paths` (`protocol: [game]` scopes this rule to `game/**/protocol/**`). Compatibility, the message file and the four contract checks: skill `sdd-plan`, reference `contract.md`.
 
 - Always: read the protocol folder and the approved transport and serialization decision first; with none approved, stop and propose a decision record: a contract change never picks the transport.
 - Always: classify the change before editing: an optional field or a new message keeps the protocol version; a required field, a changed type or meaning, or a removal raises it, with its coexistence window or cutover recorded before any consumer changes; a docs or example change changes no bytes.

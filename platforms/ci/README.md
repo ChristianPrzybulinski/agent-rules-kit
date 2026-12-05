@@ -33,3 +33,5 @@ The eleven spec schemas (`spec`, `feature`, `requirement`, `decision`, `debt`, `
 | `validations/pr_gates.py` | the no-model PR gates against the GitHub REST API, driven by a project JSON config; served by `platforms/kits/github/workflows/pr-contract.yml`; its `command_allowed` (allowlist, `! git diff` only with `--quiet`/`--exit-code`, and with a component folder the KIT-080 hygiene rules: no `..`, no expansion outside a leading anchor, no inline code) is the one `row_checks.py` imports; self-test `validations/test_pr_gates_command.py` |
 
 Without `pyyaml`/`jsonschema`: structural validation with a WARN; with `CI=1`, their absence is an error.
+
+`instruction-budgets.json` holds reviewed character limits for each instruction file and selected workflow bundles (KIT-118). `platforms/tools/instruction_budget.py` measures them in `check.sh`; a changed budget needs its measured before/after and reason in the PR.

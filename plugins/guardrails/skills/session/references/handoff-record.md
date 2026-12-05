@@ -5,6 +5,8 @@ kind: detail
 
 # Handoff record
 
+Use `../../../templates/doc-session-handoff.md`. Save to the project-defined location or `docs/sessions/YYYY-MM-DD-topic.md`. Link specs, decisions, commits and reports instead of copying them. Run the steps below before closing.
+
 ## Collect observed state
 
 - Run `git status --short` and the relevant base-to-HEAD log/diff in every touched repository.
