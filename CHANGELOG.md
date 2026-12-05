@@ -4,6 +4,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [18.4.0] - 2026-12-05
+
 ### Added
 - KIT-118 (#481): reviewed character budgets per instruction file and selected workflow, enforced by check.sh; native read-only EN/PT routing and protection probes.
 
