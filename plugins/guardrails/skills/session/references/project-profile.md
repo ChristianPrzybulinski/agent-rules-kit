@@ -5,7 +5,7 @@ kind: detail
 
 # Project profile
 
-A project never calls a kit script and never copies a step (KIT-087): the skill reads the project's profile, `.ai-kit.yaml` at its git top level, and runs the kit's tools itself. CI, which runs no skill, uses the kit's composite actions and `$AI_KIT_DIR`.
+Skills read `.ai-kit.yaml` at the project's git root and run kit tools; projects never call kit scripts or copy steps (KIT-087). CI uses kit composite actions and `$AI_KIT_DIR`.
 
 ## 1. Find the kit
 

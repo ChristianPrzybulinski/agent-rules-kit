@@ -83,6 +83,9 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from spec_records import RecordPath, parse_embedded  # noqa: E402
+
 try:
     import yaml
     from jsonschema import validate as js_validate, FormatChecker
@@ -105,6 +108,8 @@ MEASURED = ("task-chain", "block-tasks")  # the baseline holds the longest chain
 
 def artifact_key(path):
     """A finding's baseline key: the artifact id its file name carries, else its path under the spec dir."""
+    if isinstance(path, RecordPath) and path.record_id:
+        return path.record_id
     path = Path(path)
     m = ID_PREFIX.match(path.stem)
     if m:
@@ -311,11 +316,11 @@ def read_spec_text(path):
     """A spec file's text, or None after one `not UTF-8` or `unreadable` failure for it (#356: never a traceback)."""
     try:
         return path.read_text(encoding="utf-8")
-    except (OSError, UnicodeDecodeError) as e:
+    except (OSError, UnicodeDecodeError, ValueError) as e:
         if path not in UNREADABLE:
             UNREADABLE.add(path)
             why = f"not UTF-8 ({e.reason} at byte {e.start})" if isinstance(e, UnicodeDecodeError) else \
-                f"unreadable ({e.strerror or e})"
+                f"unreadable ({getattr(e, 'strerror', None) or e})"
             fail(f"{path}: {why}", "frontmatter", path)
         return None
 
@@ -1401,6 +1406,23 @@ def main():
                 m = re.match(r"J-\d{2,}", f.stem)
                 why = f"the file name carries a slug; rename to {m.group(0)}.md" if m else "the file name is not J-NN.md"
                 fail(f"{f}: {why}", "id-file-name", f)
+
+    expanded = []
+    for path, kind in targets:
+        if kind != "feature":
+            expanded.append((path, kind))
+            continue
+        text = read_spec_text(path)
+        if text is None:
+            continue
+        try:
+            records = parse_embedded(path, text, load_yaml)
+        except ValueError as error:
+            fail(str(error), "frontmatter", path)
+            continue
+        expanded.append((RecordPath(path) if records else path, kind))
+        expanded.extend((record.path, record.kind) for record in records)
+    targets = expanded
 
     ids, kind_of = {}, {}
     linked = {}  # id -> (path, kind, frontmatter) of each FEAT, decision, debt and ENB (KIT-095)

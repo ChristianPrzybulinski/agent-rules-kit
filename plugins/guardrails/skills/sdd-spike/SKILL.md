@@ -10,20 +10,22 @@ allowed-tools: [Read, Grep, Glob, Bash, exec, Edit]
 
 # SDD lane: Spike
 
+`sdd.documents: single`: `../sdd-constitution/references/single-document.md` overrides.
+
 Process: `../sdd-constitution/references/sdd-process.md`. Report template: `../../templates/doc-spike-report.md`.
 
 ## 1. Qualify
 
 Resolve the project profile first (`../session/references/project-profile.md`): `spec_root` and `stacks`.
 
-The question must be about feel (motion, camera, feedback, UI) or technical feasibility (a load-bearing risk `sdd-plan` names whose cheapest test needs code), and unanswerable by reading the spec. If a FEAT already specifies it, stop and use `sdd-implement`.
+Ask about feel (motion, camera, feedback, UI) or feasibility (a load-bearing `sdd-plan` risk whose cheapest test needs code), unanswerable from the spec. If a FEAT already specifies it, stop and use `sdd-implement`.
 
 ## 2. Open the lane
 
 - `git switch -c spike/<topic>` from updated `main`.
 - `max-days` defaults to 2 and never exceeds 2.
-- Record the question and the end date in an empty first commit: `git commit --allow-empty -m 'chore(spike): open spike/<topic>, question: ..., ends YYYY-MM-DD'`. No file is added and nothing under `docs/spec/` changes.
-- Name where the deliverables go: the spike's issue when the project uses a tracker, otherwise the NEED it serves (a new one through `sdd-intake` when none exists).
+- Record the question and the end date in an empty first commit: `git commit --allow-empty -m 'chore(spike): open spike/<topic>, question: ..., ends YYYY-MM-DD'`. Add no files; leave `docs/spec/` untouched.
+- Deliver to the spike's issue with a tracker, otherwise its NEED (create through `sdd-intake` if absent).
 
 ## 3. Rules while spiking
 

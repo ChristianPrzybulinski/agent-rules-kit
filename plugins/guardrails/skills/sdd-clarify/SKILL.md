@@ -1,6 +1,6 @@
 ---
 name: sdd-clarify
-description: SDD step 2 — turn a specified NEED into approved REQs by asking product. Use when a NEED is specified. Not for gap checks (skill sdd-check).
+description: SDD step 2 — clarify observable rules and scenarios with product. Use when a request is specified. Not for gap checks (skill sdd-check).
 argument-hint: "NEED-nnn"
 triggers:
   - user
@@ -10,9 +10,11 @@ allowed-tools: [Read, Glob, Grep, Edit, Bash, exec]
 
 # SDD 2 — Clarify
 
-The functional refinement: makes each Situation of a `specified` NEED precise as REQs, a journey or process step or a product decision, and ends with the NEED `refined`. No technical choice, FEAT, debt or task row. Process: `../sdd-constitution/references/sdd-process.md`. Scope rules: `references/req-scope.md`. Templates: `../../templates/spec-requirement-functional.md`, `../../templates/spec-requirement-non-functional.md`, `../../templates/spec-process.md`.
+`sdd.documents: single`: `../sdd-constitution/references/single-document.md` overrides.
 
-Resolve the project profile first (`../session/references/project-profile.md`): `spec_root` (every `docs/spec` here) and `sdd`. With `sdd.flow: feat-only` (the `tooling` preset, KIT-100) this step does not run: there is no REQ, so say so and hand the request to `sdd-plan`, whose FEAT holds the rules in its acceptance criteria (`../../templates/spec-feature-lite.md`). With `sdd.needs: false` (`../sdd-constitution/references/sdd-parameters.md`) there is no NEED: map the Situations `sdd-specify` settled, write REQs with `source: request YYYY-MM-DD S<n>`, and put each answer in its REQ or in the FEAT's Problem section instead of a NEED's History; skip the Refinement table and `sdd-check NEED-nnn`, and hand the approved REQs to `sdd-plan`, since `check_spec.py` requires each REQ to have its FEAT: the REQs land in the change that creates it, and `sdd-plan`'s full-scope check covers them.
+Refine each `specified` NEED Situation into REQs, journey/process steps or product decisions; end at `refined`. No technical choice, FEAT, debt or task row. Process: `../sdd-constitution/references/sdd-process.md`. Scope rules: `references/req-scope.md`. Templates: `../../templates/spec-requirement-functional.md`, `../../templates/spec-requirement-non-functional.md`, `../../templates/spec-process.md`.
+
+Resolve the project profile first (`../session/references/project-profile.md`): `spec_root` (`docs/spec` paths) and `sdd`. With `sdd.flow: feat-only` (the `tooling` preset, KIT-100) this step does not run: there is no REQ, so say so and hand the request to `sdd-plan`, whose FEAT holds the rules in its acceptance criteria (`../../templates/spec-feature-lite.md`). With `sdd.needs: false` (`../sdd-constitution/references/sdd-parameters.md`) there is no NEED: map the Situations `sdd-specify` settled, write REQs with `source: request YYYY-MM-DD S<n>`, and put each answer in its REQ or in the FEAT's Problem section instead of a NEED's History; skip the Refinement table and `sdd-check NEED-nnn`, and hand the approved REQs to `sdd-plan`, since `check_spec.py` requires each REQ to have its FEAT: the REQs land in the change that creates it, and `sdd-plan`'s full-scope check covers them.
 
 ## 1. Map each Situation
 

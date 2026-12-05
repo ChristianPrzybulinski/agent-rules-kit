@@ -808,6 +808,15 @@
           },
           "default": [],
           "x-read-by": "sdd"
+        },
+        "documents": {
+          "description": "single: rules and local decisions live inside their FEAT; split: legacy standalone records. Independent of task orchestration (flow). New init-spec projects explicitly choose single; absent stays split for compatibility. Read by sdd skills, init-spec.sh and spec validators.",
+          "enum": [
+            "single",
+            "split"
+          ],
+          "default": "split",
+          "x-read-by": "sdd"
         }
       },
       "patternProperties": {
