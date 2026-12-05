@@ -5,7 +5,7 @@ kind: detail
 
 # Duplicates (C20–C24)
 
-One rule, one process, one contract and one use case each live in one place (KIT-097). The NEED-level search stays in `sdd-specify` ("a NEED with the same request"); these rows extend it to REQs, processes, ENBs and FEATs. The tool is `TRACE similar <spec_root>`: read-only, the whole spec at once, one line per pair or collision, then a summary line `similar: N findings (C21, C24), M candidates (C20, C22, C23); …`.
+One rule, one process, one contract and one use case each live in one place. These rows extend `sdd-specify`’s NEED duplicate search to REQs, processes, ENBs and FEATs. The tool is `TRACE similar <spec_root>`: read-only, the whole spec at once, one line per pair or collision, then a summary line `similar: N findings (C21, C24), M candidates (C20, C22, C23); …`.
 
 ## What the tool compares
 
@@ -36,6 +36,6 @@ A judged duplicate is one `high` finding on the newer artifact; a candidate judg
 - C21: one ENB provides the contract; the other lists it in Required contracts with `From` naming the provider.
 - C24: the REQ stays in one open block; the other block drops it from its Scope (it goes to that FEAT's next block), or its rows wait for the first block's delivery (`Depends on`).
 
-A missing `similar=` blocks only where C21–C24 can fire: with `docs/spec/processes/`, `docs/spec/enablers/` or a FEAT with `## Versions` (the skill's row C20–C24).
+Paste `TRACE similar <spec_root> 2>&1` as `similar=`. Count scoped C21/C24 high lines; judge C20/C22/C23 candidates above. Missing output is high with processes, enablers or Versions, otherwise a note. Feat-only excludes C20/C24.
 
 Routing: skill § 4.

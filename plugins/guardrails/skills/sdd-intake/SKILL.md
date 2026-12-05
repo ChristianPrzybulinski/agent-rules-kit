@@ -17,9 +17,9 @@ allowed-tools:
 
 `sdd.documents: single`: `../sdd-constitution/references/single-document.md` overrides.
 
-Two entries (KIT-104). A request (idea, need, improvement, reported problem) becomes a `NEED-nnn` under `docs/spec/needs/` with `status: proposed` (§§ 1–3); that part only records: it never judges, classifies or prioritizes, and it reads nothing beyond `docs/spec/needs/` and `docs/spec/spec.md`. A finding that work turns up is routed by the agent that found it (§ 4) and becomes a NEED only where § 4 says so: a NEED is a need someone asks for, or a decision only the product owner can make. Process: `../sdd-constitution/references/sdd-process.md`. Template: `../../templates/spec-need.md`.
+With full/split and NEEDs, requests become proposed `NEED-nnn` files (§§ 1–3): record without judging, classifying or prioritizing; read only `docs/spec/needs/` and `docs/spec/spec.md`. Findings use § 4, becoming NEEDs only for a missing capability or owner decision. Process: `../sdd-constitution/references/sdd-process.md`. Template: `../../templates/spec-need.md`.
 
-Resolve the project profile first (`../session/references/project-profile.md`): `spec_root` (`docs/spec` paths) and `sdd`. With `sdd.needs: false` (`../sdd-constitution/references/sdd-parameters.md`) the project keeps no NEED file: skip §§ 1–3 and hand the request, quoted verbatim with its date and channel, to `sdd-specify`; § 4 applies as written.
+Resolve the project profile first (`../session/references/project-profile.md`): `spec_root` (`docs/spec` paths) and `sdd`. Dispatch before §§ 1–3: `feat-only` goes directly to `sdd-plan` for `record_when`, without NEED/REQ capture or full-flow triage; `full` with `needs: false` keeps functional refinement and approved REQs but hands the dated, sourced request to `sdd-specify` without a NEED. `single` uses its placement override. § 4 still routes findings.
 
 ## 1. Take the id
 
@@ -49,7 +49,7 @@ A finding is a defect or gap that work turns up: an audit (`sdd-check all` inclu
 | new capability | someone needs what no REQ, journey or process covers | a NEED (§§ 1–3), the need and who has it in its Request |
 
 - Fix row: the owning FEAT is the one whose rows' Files hold the path; when the rows of several FEATs hold it, the FEAT with an open block first, else the most recently delivered one; with no row holding it, the one that implements the violated REQ. The report names the choice. A `planned`, `in-progress` or `validated` FEAT takes the row in its table (its open block with `## Versions`), with a History line naming the row and the defect; a `validated` FEAT first goes back to `in-progress` through `TRACE status --write` once the row is open (as `sdd-release` § 4 does). Then the row check (`sdd-tasks` § 3, `sdd-check` C17) runs and `sdd-tasks FEAT-nnn resync` cuts the row. A FEAT or block not yet planned takes the row when `sdd-plan` plans it. A delivered FEAT takes it in its next version block, and code no FEAT owns in a new FEAT, both opened by `sdd-plan` § 1 with no NEED.
-- With `sdd.flow: feat-only` (no task table, KIT-100) a fix is its own PR, with a FEAT only when it is big (`sdd.record_when`). Where the project keeps no NEED file (`sdd.needs: false`, or feat-only), a new capability is a request handed to `sdd-specify` (feat-only: an issue for `sdd-plan`), and a product choice that would become a `decision` NEED is an issue, so it stays recorded; with `tracker: none` it is a note in the project's collaboration folder (as `sdd-spike` § 4 does), cited in the report.
+- With `sdd.flow: feat-only` (no task table, KIT-100) a fix is its own PR, with a FEAT according to `sdd-plan`'s `record_when` gate. Where the project keeps no NEED file (`sdd.needs: false`, or feat-only), a new capability is a request handed to `sdd-specify` (feat-only: an issue for `sdd-plan`), and a product choice that would become a `decision` NEED is an issue, so it stays recorded; with `tracker: none` it is a note in the project's collaboration folder (as `sdd-spike` § 4 does), cited in the report.
 - The report that found it (the audit, the closure record, the release PR, the `investigate` report) names each finding's route and the row, PR or question that took it.
 
 ## Rules
@@ -57,4 +57,4 @@ A finding is a defect or gap that work turns up: an audit (`sdd-check all` inclu
 - Never change the meaning of the Request quote, and never write a REQ, FEAT, decision, debt or task row in §§ 1–3.
 - Capture costs one file, so a request is recorded before anyone judges it; a finding costs no file, since its finder already judged it with evidence.
 
-Done when: the NEED validates with `status: proposed`, its Request is verbatim and every section the step does not fill holds `—`; or each finding names its route and the row, PR or question that took it.
+Done when: a no-NEED route hands the request to its applicable step; or the NEED validates with `status: proposed`, its Request is verbatim and every section the step does not fill holds `—`; or each finding names its route and the row, PR or question that took it.

@@ -73,6 +73,23 @@
 
 ## `evals/`
 
+- `audit-check-crashed-validator`
+- `audit-check-enabler-medium`
+- `audit-check-feat-only-scope`
+- `audit-check-version-missing`
+- `audit-clarify-pending-owner`
+- `audit-concept-negative-pt`
+- `audit-constitution-custom-root`
+- `audit-implement-blocked-dependency`
+- `audit-implicit-intake-en`
+- `audit-implicit-intake-pt`
+- `audit-intake-tiny-tooling`
+- `audit-plan-pending-owner`
+- `audit-review-disclosed-weakened-test`
+- `audit-single-document-full`
+- `audit-specify-orphan-fix`
+- `audit-spike-unresolved-feat`
+- `audit-tasks-feat-only`
 - `code-rule-one-decision-one-place`
 - `git-squash-body`
 - `git-trigger-commit-this`
