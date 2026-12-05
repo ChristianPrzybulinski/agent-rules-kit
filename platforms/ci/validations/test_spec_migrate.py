@@ -26,7 +26,7 @@ class MigrationAuditTest(unittest.TestCase):
         self.requirement = self.spec / "requirements/REQ-F-001.md"
         for path in (self.feature, self.requirement):
             path.parent.mkdir(parents=True, exist_ok=True)
-        self.feature.write_text(FEAT.format(fid="FEAT-001", reqs="REQ-F-001"), encoding="utf-8")
+        self.feature.write_text(FEAT.format(fid="FEAT-001", reqs="REQ-F-001") + "\n## Scope\n\nNever publish a private value.\n", encoding="utf-8")
         self.requirement.write_text(REQ.format(rid="REQ-F-001", feats="FEAT-001").replace("type: functional", "type: functional\nstatus: approved") + "\n## Statement\n\nNever reveal a private value.\n", encoding="utf-8")
         self.candidate = self.root / "candidate.md"
         self.candidate.write_text(self.feature.read_text(encoding="utf-8") + "\n## Requirements\n" + embedded(self.requirement.read_text(encoding="utf-8"), "requirement"), encoding="utf-8")
@@ -68,6 +68,14 @@ class MigrationAuditTest(unittest.TestCase):
         text = self.candidate.read_text(encoding="utf-8")
         self.candidate.write_text(text.replace("title:", "removed_title:", 1), encoding="utf-8")
         self.assertEqual(self.run_audit().returncode, 1)
+
+    def test_original_parent_hidden_in_comment_does_not_mask_changed_rule(self) -> None:
+        original_body = self.feature.read_text(encoding="utf-8").split("---", 2)[2]
+        text = self.candidate.read_text(encoding="utf-8").replace("Never publish a private value.", "Publish a private value.", 1)
+        self.candidate.write_text(text + "\n## Historical text\n\n<!--\n" + original_body + "\n-->\n", encoding="utf-8")
+        result = self.run_audit()
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("FEAT-001: parent content changed", result.stderr)
 
     def test_source_outside_spec_is_refused(self) -> None:
         outside = self.root / "outside.md"

@@ -16,8 +16,8 @@ allowed-tools:
 
 # SDD tool — Check
 
-Resolve the profile (`../session/references/project-profile.md`) before choosing documents. With `sdd.documents: single`, read `../sdd-constitution/references/single-document.md` first. Apply its Check route to the same read-only checklist below; an embedded record is the corresponding artifact, not a missing file. The split-layout instructions below apply only where that reference retains them.
-Process: `../sdd-constitution/references/sdd-process.md`. Read-only: this tool edits no specification. It is not a step of the chain: `sdd-clarify` and `sdd-plan` call it before their status move, and anyone may run it as an audit. Checklist: `references/check-list.md`. A run after fixes takes the commit the previous run checked as `since=` and checks only the lines changed since (`references/pre-existing.md`); at most one full run per scope and change.
+`sdd.documents: single`: `../sdd-constitution/references/single-document.md` overrides.
+Process: `../sdd-constitution/references/sdd-process.md`. Read-only, outside the chain: `sdd-clarify` and `sdd-plan` call it before their status move, and anyone may run it as an audit. Checklist: `references/check-list.md`. After fixes, use the previous checked commit as `since=` and check only changed lines (`references/pre-existing.md`); at most one full run per scope and change.
 Scope, chosen by the argument:
 - functional (`NEED-nnn`, called by `sdd-clarify` before `refined`): the NEED, its REQs, journeys, processes and product decisions; rows C1, C2, C4, C5, C6, C11, C12, C13, C14 (range, unit and exposure), C20, C22, C26, the journey and process links and checklist Q1 (read against each REQ's Verification), Q2–Q4, Q7 and Q12; a block stops `refined`.
 - full (`FEAT-nnn`, called by `sdd-plan` before `planned`): the functional rows and checklist items Q2–Q4, Q7 and Q12 only on the REQs, journeys, processes and product decisions that `since-diff=` shows changed since the NEED's `refined` commit (`since=`), since the functional run of `sdd-clarify` covered the rest; with no `since=` (`references/pre-existing.md`) they run on the whole FEAT scope as before; plus the FEAT, its Plan, Tasks once cut and decisions with rows C3, C7, C8, C9, C10, the task cut and decision folding (§ 1 d, e), C14 (exposure), C15, C16 (with `sdd.passes`), C17 (a FEAT with `## Versions`), C18, C19 and C25 (with `docs/spec/enablers/`); C21, C23 and C24 (from `similar=`, with or without enablers); and checklist Q1 (read against the FEAT's criteria), Q5, Q6 and Q8–Q11; a block stops `planned`.
@@ -26,7 +26,7 @@ Scope, chosen by the argument:
 
 ## 1. Mechanical checks
 
-Resolve the project profile first (`../session/references/project-profile.md`): `spec_root` (every `docs/spec` here) and `sdd`; the commands below are its § 3 names.
+Resolve the project profile first (`../session/references/project-profile.md`): `spec_root` (`docs/spec` paths) and `sdd`; the commands below are its § 3 names.
 
 a. Validator verdict. The calling session runs `CHECK_SPEC 2>&1` (the installed kit's validator) and pastes the whole output after `validator=`, so the result does not depend on the fork's checkout or tools. Success is the line `spec: OK (N artifacts)`, with `; M findings held by baseline.json` when `docs/spec/baseline.json` holds old findings; failures are `FAIL: ...` lines on stderr, hence `2>&1`. With no `validator=` argument, finding #1 is `high | validator not run; run <command>`. Every pasted `FAIL:` line becomes one `high` finding; a `BASELINE:` line or a `WARN:` line is not a finding (a `WARN` on task size or a long Task cell goes in the report's notes).
 
@@ -42,7 +42,7 @@ c. Consistency table. Load the artifacts of the scope, then check its rows:
 | C4 | undefined glossary term | low |
 | C5 | vague unmeasured quantity | medium |
 | C6 | unclassified claim | medium |
-| C7 | a material choice without reasons/alternatives in its owning FEAT, or a project-wide architecture choice without an ADR | medium |
+| C7 | local choice without FEAT rationale/alternatives; macro architecture without ADR | medium |
 | C8 | REQ in Scope with no criterion proving it; criterion without task or task without criterion, once Tasks exist | high |
 | C9 | plan violating kit/repository rule | critical |
 | C10 | invalid frontmatter | high |

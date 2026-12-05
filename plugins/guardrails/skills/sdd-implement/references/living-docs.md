@@ -18,9 +18,9 @@ An outdated document is worse than a missing one: the agent trusts it. Written a
 | user-visible behavior | `CHANGELOG.md` `Unreleased` section |
 | client↔server contract message | protocol doc + example + `protocol_version` if incompatible |
 | a contract (endpoint, message, event, job, file layout, table or migration, content key, config), with `docs/spec/enablers/` | its row in the owning ENB's Provided contracts (and `providesApis`), or Required contracts on the consumer side, in the same PR; then `spec_trace.py enablers --feat FEAT-nnn` (C18, C19) and `spec_trace.py generate` |
-| decision with trade-off | the owning FEAT, including reasons, alternatives and approval; only a project-wide architecture choice gets an ADR in `decisions/` with the declared decision prefix (`sdd-plan` § 5) |
+| decision with trade-off | local: FEAT with rationale, alternatives and approval; macro architecture: ADR (`sdd-plan` § 5) |
 | feature status | status, history and frontmatter of `docs/spec/features/FEAT-xxx.md` |
-| consciously assumed debt | with `sdd.documents: single`, the FEAT Debt section (cross-feature: one shared issue); otherwise `docs/spec/debts/DEBT-xxx.md`; always a trigger and proof, retaining existing DEBT links until migrated |
+| assumed debt | `single`: FEAT Debt, shared issue across FEATs; `split`: DEBT file. Keep triggers, proof and old DEBT links. |
 
 ## Javadoc / docstring
 

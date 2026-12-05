@@ -15,11 +15,11 @@ allowed-tools:
 
 # SDD entry — Intake
 
-Resolve the profile (`../session/references/project-profile.md`) before choosing documents. With `sdd.documents: single`, read `../sdd-constitution/references/single-document.md` first. Use its Intake route instead of §§ 1–3; apply § 4 with its finding destinations. The split-layout instructions below apply only where that reference retains them.
+`sdd.documents: single`: `../sdd-constitution/references/single-document.md` overrides.
 
-Two entries (KIT-104). A request someone makes (an idea, a need, an improvement, a problem they report) becomes a `NEED-nnn` under `docs/spec/needs/` with `status: proposed` (§§ 1–3); that part only records: it never judges, classifies or prioritizes, and it reads nothing beyond `docs/spec/needs/` and `docs/spec/spec.md`. A finding that work turns up is routed by the agent that found it (§ 4) and becomes a NEED only where § 4 says so: a NEED is a need someone asks for, or a decision only the product owner can make. Process: `../sdd-constitution/references/sdd-process.md`. Template: `../../templates/spec-need.md`.
+Two entries (KIT-104). A request (idea, need, improvement, reported problem) becomes a `NEED-nnn` under `docs/spec/needs/` with `status: proposed` (§§ 1–3); that part only records: it never judges, classifies or prioritizes, and it reads nothing beyond `docs/spec/needs/` and `docs/spec/spec.md`. A finding that work turns up is routed by the agent that found it (§ 4) and becomes a NEED only where § 4 says so: a NEED is a need someone asks for, or a decision only the product owner can make. Process: `../sdd-constitution/references/sdd-process.md`. Template: `../../templates/spec-need.md`.
 
-Resolve the project profile first (`../session/references/project-profile.md`): `spec_root` (every `docs/spec` here) and `sdd`. With `sdd.needs: false` (`../sdd-constitution/references/sdd-parameters.md`) the project keeps no NEED file: skip §§ 1–3 and hand the request, quoted verbatim with its date and channel, to `sdd-specify`; § 4 applies as written.
+Resolve the project profile first (`../session/references/project-profile.md`): `spec_root` (`docs/spec` paths) and `sdd`. With `sdd.needs: false` (`../sdd-constitution/references/sdd-parameters.md`) the project keeps no NEED file: skip §§ 1–3 and hand the request, quoted verbatim with its date and channel, to `sdd-specify`; § 4 applies as written.
 
 ## 1. Take the id
 

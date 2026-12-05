@@ -5,7 +5,7 @@ kind: detail
 
 # Project profile
 
-A project never calls a kit script and never copies a step (KIT-087): the skill reads the project's profile, `.ai-kit.yaml` at its git top level, and runs the kit's tools itself. CI, which runs no skill, uses the kit's composite actions and `$AI_KIT_DIR`.
+Skills read `.ai-kit.yaml` at the project's git root and run kit tools; projects never call kit scripts or copy steps (KIT-087). CI uses kit composite actions and `$AI_KIT_DIR`.
 
 ## 1. Find the kit
 
@@ -30,7 +30,6 @@ python3 "$KIT/platforms/tools/profile.py" resolve --json [--section <name>] .
 - Read only the sections the skill's first step names, each at its resolved value: the project's own, else the `project.kind` preset, else the schema default (`$KIT/platforms/ci/schemas/profile.schema.json`, whose `x-read-by` names each key's phase).
 - `.ai-kit.yaml` is the only home (KIT-087 P4): the `sdd:` block of `spec.md`, the profile list of an older `CLAUDE.md` marker and the gates JSON are not read for any key. A missing file is one warning on stderr, and every key takes its preset or default.
 - Exit 1 (an unknown key, a value outside the schema) → report its lines and stop; never guess a value. Fixing the profile is skill `sdd-constitution` § 4.
-- `sdd.documents` selects storage independently of execution: `single` owns feature rules and local choices in a FEAT; `split` preserves the existing artifacts. Missing keys resolve to `split`; fresh initialization explicitly selects `single`. Never infer migration from a missing folder.
 - `spec_root` (default `docs/spec`) is the spec folder: every step that names `docs/spec` means it.
 
 ## 3. The kit tools a skill runs

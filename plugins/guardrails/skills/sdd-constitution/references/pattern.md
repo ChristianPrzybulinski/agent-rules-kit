@@ -5,7 +5,7 @@ kind: detail
 
 # Our pattern: SysML, DDD, Backstage and SAFe
 
-These are semantic roles, not a requirement for one file per role. With `sdd.documents: single`, `single-document.md` owns placement: a FEAT holds its rules and local choices; an ENB holds shared ownership/contracts without duplicating feature policies.
+Roles need not be files: `single-document.md` defines single-FEAT placement.
 
 Each source gives one layer, so the kit invents no vocabulary: SysML names the links, DDD fills the enabler, Backstage
 names the enabler's fields and its export, SAFe names the work. Read it when writing `spec.md`, an ENB or a FEAT, or

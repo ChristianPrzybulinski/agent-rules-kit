@@ -7,7 +7,9 @@ SPEC. Prints a JSON disposition with source hashes and canonical anchors. Reads
 only: it never deletes, writes, approves semantic edits or marks a FEAT delivered.
 After this conservation audit, validate the projected tree with check_spec and
 spec_trace, regenerate traceability and relocate inbound file links. A green
-conservation audit alone is not a green repository migration.
+conservation audit alone is not a green repository migration. The lossless candidate
+keeps the parent body in place and appends records under plain container headings;
+semantic rewrites require a separate inventory and independent review.
 """
 from __future__ import annotations
 
@@ -45,6 +47,21 @@ def read_document(text: str) -> tuple[dict, str]:
 def content(body: str) -> str:
     """Title lives in metadata; heading depth/outer whitespace are representation."""
     return re.sub(r"\A\s*# [^\n]*(?:\n|$)", "", body).strip()
+
+
+def parent_preserved(original: str, candidate: str) -> bool:
+    """Keep active parent text exact; archived/commented copies are not evidence."""
+    before, after = content(original), content(candidate)
+    if not after.startswith(before):
+        return False
+    containers = {"Canonical records", "Requirements", "Rules", "Rules and scenarios",
+                  "Decisions", "Debt", "Processes", "Provenance"}
+    for line in after[len(before):].splitlines():
+        if line.strip() and line.strip().removeprefix("## ") not in containers:
+            return False
+        if line.strip() and not line.startswith("## "):
+            return False
+    return True
 
 
 def source_record(spec: Path, source: Path, records: dict) -> dict:
@@ -87,7 +104,7 @@ def audit(spec: Path, feature: str, candidate: Path, sources: list[str]) -> dict
     for record in reversed(embedded):
         root = root[:record.start] + root[record.end:]
     _, root_body = read_document(root)
-    if content(original_body) not in content(root_body):
+    if not parent_preserved(original_body, root_body):
         raise ValueError(f"{original_data.get('id')}: parent content changed")
     mapped = [source_record(spec, path, records) for path in paths]
     for row in mapped:

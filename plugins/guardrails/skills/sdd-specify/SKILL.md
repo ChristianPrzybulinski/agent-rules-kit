@@ -15,11 +15,11 @@ allowed-tools:
 
 # SDD 1 — Specify
 
-Resolve the profile (`../session/references/project-profile.md`) before choosing documents. With `sdd.documents: single`, read `../sdd-constitution/references/single-document.md` first. Use its Specify route instead of the NEED-only procedure below. The split-layout instructions below apply only where that reference retains them.
+`sdd.documents: single`: `../sdd-constitution/references/single-document.md` overrides.
 
-Specifies a NEED in two parts: decide (`proposed` → `triaged`, or closed) and describe (`triaged` → `specified`). It never writes a REQ, FEAT, decision, debt or task row. Process: `../sdd-constitution/references/sdd-process.md`. Template: `../../templates/spec-need.md`. A request with no NEED goes to `sdd-intake` first.
+Decide (`proposed` → `triaged`, or closed), then describe (`triaged` → `specified`). It never writes a REQ, FEAT, decision, debt or task row. Process: `../sdd-constitution/references/sdd-process.md`. Template: `../../templates/spec-need.md`. A request with no NEED goes to `sdd-intake` first.
 
-Resolve the project profile first (`../session/references/project-profile.md`): `spec_root` (every `docs/spec` here) and `sdd`. With `sdd.needs: false` (`../sdd-constitution/references/sdd-parameters.md`) there is no NEED file: decide and describe in the conversation with the same rules, and `sdd-plan` writes the outcome (the Request quote, the Triage block with `Confirmed by`, the desired outcome, the Situations, scope and constraints) into the FEAT's Problem section; a `fix` or `content` request goes straight to its route, and a refused one ends in the conversation.
+Resolve the project profile first (`../session/references/project-profile.md`): `spec_root` (`docs/spec` paths) and `sdd`. With `sdd.needs: false` (`../sdd-constitution/references/sdd-parameters.md`) there is no NEED file: decide and describe in the conversation with the same rules, and `sdd-plan` writes the outcome (the Request quote, the Triage block with `Confirmed by`, the desired outcome, the Situations, scope and constraints) into the FEAT's Problem section; a `fix` or `content` request goes straight to its route, and a refused one ends in the conversation.
 
 ## 1. Decide (after intake, now or later; a recorded NEED may wait)
 
