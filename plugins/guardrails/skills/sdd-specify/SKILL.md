@@ -1,6 +1,6 @@
 ---
 name: sdd-specify
-description: "SDD 1 — specify a NEED-nnn: decide type, route and priority, then describe. Use when a NEED is proposed or taken up. Not for writing REQs (skill sdd-clarify)."
+description: "SDD 1 — define a request: type, outcome, scope and priority. Use when a request or NEED is taken up. Not for writing REQs (skill sdd-clarify)."
 argument-hint: "NEED-nnn"
 triggers:
   - user
@@ -14,6 +14,8 @@ allowed-tools:
 ---
 
 # SDD 1 — Specify
+
+Resolve the profile (`../session/references/project-profile.md`) before choosing documents. With `sdd.documents: single`, read `../sdd-constitution/references/single-document.md` first. Use its Specify route instead of the NEED-only procedure below. The split-layout instructions below apply only where that reference retains them.
 
 Specifies a NEED in two parts: decide (`proposed` → `triaged`, or closed) and describe (`triaged` → `specified`). It never writes a REQ, FEAT, decision, debt or task row. Process: `../sdd-constitution/references/sdd-process.md`. Template: `../../templates/spec-need.md`. A request with no NEED goes to `sdd-intake` first.
 

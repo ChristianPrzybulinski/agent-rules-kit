@@ -15,6 +15,8 @@ allowed-tools:
 
 # SDD 6 — Implement
 
+Resolve the profile (`../session/references/project-profile.md`) before choosing documents. With `sdd.documents: single`, read `../sdd-constitution/references/single-document.md` first. Apply its Implement route to the delivery cycle below; read the embedded rules and local decisions in the FEAT. The split-layout instructions below apply only where that reference retains them.
+
 Process: `../sdd-constitution/references/sdd-process.md`. Parameters: the project profile, resolved at § 1. It delivers rows; the verdict is always another context's (skill `review`). The path rules (`code.md`, `tests.md` and the stack's own) load with the files; each step below names the reference it reads.
 
 ## 1. Take the FEAT and the mode

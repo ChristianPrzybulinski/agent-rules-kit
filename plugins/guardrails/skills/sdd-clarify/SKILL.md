@@ -1,6 +1,6 @@
 ---
 name: sdd-clarify
-description: SDD step 2 — turn a specified NEED into approved REQs by asking product. Use when a NEED is specified. Not for gap checks (skill sdd-check).
+description: SDD step 2 — clarify observable rules and scenarios with product. Use when a request is specified. Not for gap checks (skill sdd-check).
 argument-hint: "NEED-nnn"
 triggers:
   - user
@@ -14,6 +14,8 @@ allowed-tools:
 ---
 
 # SDD 2 — Clarify
+
+Resolve the profile (`../session/references/project-profile.md`) before choosing documents. With `sdd.documents: single`, read `../sdd-constitution/references/single-document.md` first. Use its Clarify route for placement and readiness; retain § 2 question discipline and functional checks, with answers and approvals in the FEAT. The split-layout instructions below apply only where that reference retains them.
 
 The functional refinement: makes each Situation of a `specified` NEED precise as REQs, a journey or process step or a product decision, and ends with the NEED `refined`. No technical choice, FEAT, debt or task row. Process: `../sdd-constitution/references/sdd-process.md`. Scope rules: `references/req-scope.md`. Templates: `../../templates/spec-requirement-functional.md`, `../../templates/spec-requirement-non-functional.md`, `../../templates/spec-process.md`.
 

@@ -2,6 +2,7 @@
 """The project profile resolver (KIT-087 P1): one resolved view of a project's kit parameters.
 
 Usage: profile.py resolve [--section S] [--json] [--file F] [ROOT]
+       profile.py init-sdd [ROOT]
 
 A project keeps its kit parameters in `.ai-kit.yaml` at its git top level, validated by
 platforms/ci/schemas/profile.schema.json: every key has a default and one reader phase (`x-read-by`), an unknown key
@@ -42,7 +43,7 @@ SCHEMAS = KIT / "platforms" / "ci" / "schemas"
 FILE = ".ai-kit.yaml"
 SPEC_DIR = Path("docs") / "spec"
 PLAIN_KEY = re.compile(r"^[A-Za-z_][A-Za-z0-9_-]*$")
-USAGE = "usage: profile.py resolve [--section S] [--json] [--file F] [ROOT]"
+USAGE = "usage: profile.py resolve [--section S] [--json] [--file F] [ROOT] | init-sdd [ROOT]"
 
 
 def check_spec():
@@ -263,6 +264,53 @@ def dump(data, indent=0):
     return lines
 
 
+def add_sdd_defaults(text: str, given: dict, defaults: dict) -> str:
+    """Keep existing profile text, including block comments and project-private keys."""
+    lines = text.splitlines(keepends=True)
+    start = next((i for i, line in enumerate(lines) if re.match(r"^(?:sdd|'sdd'|\"sdd\"):", line)), None)
+    if start is None:
+        return text + ("\n" if text and not text.endswith("\n") else "") + "\n".join(dump({"sdd": defaults})) + "\n"
+    end = next((i for i in range(start + 1, len(lines))
+                if lines[i].strip() and not lines[i].startswith((" ", "\t", "#"))), len(lines))
+    if re.match(r"^(?:sdd|'sdd'|\"sdd\"):\s*(?:#.*)?$", lines[start].rstrip()):
+        indent = next((len(line) - len(line.lstrip()) for line in lines[start + 1:end]
+                       if line.strip() and not line.lstrip().startswith("#")), 2)
+        addition = "\n".join(dump(defaults, indent)) + "\n"
+        if end and not lines[end - 1].endswith("\n"):
+            lines[end - 1] += "\n"
+        lines.insert(end, addition)
+    else:
+        # Flow-map profiles keep their values; expand just this section to make the new defaults explicit.
+        lines[start:end] = ["\n".join(dump({"sdd": {**given, **defaults}})) + "\n"]
+    return "".join(lines)
+
+
+def initialize_sdd(resolver: Resolver) -> None:
+    """Opt a fresh spec into one document per FEAT without migrating an existing project."""
+    given = resolver.new.get("sdd") or {}
+    if (any(resolver.spec_dir.rglob("*.md")) or given.get("flow") == "full"
+            or given.get("documents") == "split"):
+        return
+    rows = given.get("task_table") is True or given.get("pr_unit") == "task" or given.get("tracker") == "none"
+    flow_mode = given.get("flow") or ("full" if rows else "feat-only")
+    selected = {"documents": "single", "flow": flow_mode, "needs": False, "journeys": False}
+    if flow_mode == "feat-only":
+        selected.update(task_table=False, pr_unit="feat")
+    else:
+        selected["task_table"] = True
+    defaults = {key: value for key, value in selected.items() if key not in given}
+    if not defaults:
+        return
+    path = resolver.root / resolver.profile_file
+    text = path.read_text(encoding="utf-8") if path.is_file() else ""
+    original = resolver.cs.load_yaml(text) or {}
+    updated = add_sdd_defaults(text, original.get("sdd") or {}, defaults)
+    expected = {**original, "sdd": {**(original.get("sdd") or {}), **defaults}}
+    if resolver.cs.load_yaml(updated) != expected:
+        raise ValueError("profile initialization could not preserve its existing values")
+    path.write_text(updated, encoding="utf-8")
+
+
 # --- command line
 def toplevel(path):
     result = subprocess.run(["git", "-C", str(path), "rev-parse", "--show-toplevel"], capture_output=True, text=True,
@@ -276,7 +324,7 @@ def usage():
 
 
 def parse_args(argv):
-    if not argv or argv[0] != "resolve":
+    if not argv or argv[0] not in ("resolve", "init-sdd"):
         usage()
     opts, args, rest = {"command": argv[0], "section": None, "json": False, "file": FILE}, [], list(argv[1:])
     while rest:
@@ -308,6 +356,9 @@ def main(argv=None):
         print(f"profile: {opts['root']} is not a folder", file=sys.stderr)
         return 2
     root = toplevel(opts["root"])
+    if opts["command"] == "init-sdd" and not (root / "AGENTS.md").is_file():
+        print(f"profile: {root}/AGENTS.md missing; initialize the project instructions first", file=sys.stderr)
+        return 1
     try:
         if Path(opts["file"]).is_absolute():
             raise ValueError
@@ -325,6 +376,13 @@ def main(argv=None):
     report(resolver.notes, resolver.errors)
     if resolver.errors:
         return 1
+    if opts["command"] == "init-sdd":
+        try:
+            initialize_sdd(resolver)
+        except ValueError as error:
+            print(f"profile: {error}", file=sys.stderr)
+            return 1
+        return 0
     if opts["json"]:
         value = resolved[opts["section"]] if opts["section"] else resolved
         print(json.dumps(value, indent=2, sort_keys=True))

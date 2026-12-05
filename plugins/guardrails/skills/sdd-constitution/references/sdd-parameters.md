@@ -11,6 +11,7 @@ A default is the kit's behavior before the key existed, except `max_chain` and `
 
 | Key | Values | Default | Read by |
 |---|---|---|---|
+| `documents` | `single`, `split` | `split` (compatibility); fresh init explicitly writes `single` | all SDD steps: document placement (`single-document.md`); independent of `flow`, so `full` may keep orchestration with embedded records |
 | `needs` | `true`, `false` | `true` | the front chain (KIT-075): `false` keeps no NEED file; `sdd-intake` §§ 1–3 are skipped (its § 4 still routes findings), `sdd-plan` writes the request, triage and Situations into the FEAT's Problem section, REQs take `source: request <date>` and land with their FEAT, and `check_spec.py` fails a NEED file (`needs-off`: a Markdown file at the top of `needs/`; an empty folder or `NEED-nnn-data/` evidence passes) and a REQ with no FEAT |
 | `journeys` | `true`, `false` | on when `docs/spec/journeys/` exists | `sdd-clarify` (journey steps), `sdd-check` (journey links), `sdd-tasks` (journey cells); `check_spec.py` validates `journeys/` by `journey.schema.json`; `spec_trace.py check` needs `traceability.md` when on or once it exists |
 | `tracker` | `github`, `none` | `github` | `sdd-tasks` cut (one issue per FEAT, or local `docs/spec/tasks/TASK-nnn.md` items), `sdd-implement`, `sdd-spike` (report destination) |
@@ -38,7 +39,6 @@ A default is the kit's behavior before the key existed, except `max_chain` and `
 | `doc_structure` | map: `enabled` (`true`, `false`), `exempt` (a path in the repository), `headings` (list of `##` to `######` headings), `done_index` (`true`, `false`) | `{enabled: false, exempt: .github/doc-structure-exempt.txt, headings: ["## What goes here", "## What does not go here"], done_index: true}` | `check_docs_structure.py`, run by the `docs.just` `lint` recipe and the spec-tools action, passes as `off` unless enabled (KIT-074) |
 
 Two settings have their own sections: `review.rounds` (integer ≥ 1, default `3`, read by `review`: a ceiling, not a target; the escalation cap for a PR whose fix delta adds a new mechanism, in rounds that end `NOT READY` on one criterion before the owner decides) and `evidence.visual_approval` (`owner`, `reviewer`, `none`; default `none`, `owner` in the game preset; read by `review`: who approves a screen or motion change's captures against its REQ's mock before the merge, and by `row_checks.py` rule j, which is off unless it is `owner` or `reviewer`).
-
 ## Rule paths
 
 `sync-project.sh` renders each kit rule under the folders of its stacks (`stacks: {client: godot}`). A rule named

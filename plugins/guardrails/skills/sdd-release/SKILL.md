@@ -15,6 +15,8 @@ allowed-tools:
 
 # SDD 9 — Release
 
+Resolve the profile (`../session/references/project-profile.md`) before choosing documents. With `sdd.documents: single`, read `../sdd-constitution/references/single-document.md` first. Apply its Release route to the procedure below; record local debt and feedback in the owning FEAT. The split-layout instructions below apply only where that reference retains them.
+
 Process: `../sdd-constitution/references/sdd-process.md`. Takes FEATs that `sdd-review` validated to the product: one release, a test-environment deploy, the owner's acceptance and the flag turned on. Only this step sets a FEAT `delivered` under `release: manual`, and with it the NEEDs whose FEATs are all delivered. It does not review code (skill `review`) or close a FEAT (skill `sdd-review`).
 
 Under `release: merge` (the default `sdd:` value) `sdd-review` already moved each FEAT and its NEED to `delivered`; this skill then runs only §§ 2–3 and § 7 when the project cuts a version, and changes no status.

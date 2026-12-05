@@ -15,6 +15,8 @@ allowed-tools:
 
 # SDD 0 — Constitution
 
+Resolve the profile (`../session/references/project-profile.md`) before choosing documents. With `sdd.documents: single`, read `references/single-document.md` first; record syntax and migration are in `references/embedded-records.md`. Use its Constitution route for § 3 and § 6 document creation; retain the other project setup and validation steps. The split-layout instructions below apply only where that reference retains them.
+
 Process: `references/sdd-process.md`. Parameters: `references/sdd-parameters.md`. Our pattern (SysML link names, DDD, Backstage for ENBs, SAFe): `references/pattern.md`. Templates: `../../templates/spec-index-business.md`, `../../templates/spec-index-game.md` and `../../templates/project-agents-*.md`.
 
 ## 1. Inspect before creating
@@ -31,6 +33,8 @@ Read the README, repository structure and stack manifests. If `AGENTS.md`, `REVI
 - Do not copy the kit's global rules or the `sdd-*` steps into the project: the project keeps its parameters, its own patterns and the exceptions it lists.
 
 ## 3. Initialize the spec
+
+After the repository constitution exists, run `"$KIT/platforms/kits/sdd/init-spec.sh" <repo>` before creating any spec file, then re-resolve the profile. Fresh projects select single-document defaults there; use `references/single-document.md` for their document creation. Existing specs and explicit split/full choices retain the legacy route below.
 
 Create `docs/spec/spec.md` from the template `"$KIT/platforms/kits/sdd/init-spec.sh"` copies (the script, not this step, picks `spec-index-game.md`, `spec-index-tooling.md` or `spec-index-business.md` by the profile's `project.kind`) with a three-line vision, explicit out-of-scope and empty NEED/FEAT/REQ/DEC/DEBT indexes; the tooling one is a one-paragraph index with no NEED or REQ index. No template carries an `sdd:` block: the parameters live in `.ai-kit.yaml` (§ 4), and `check_spec.py` fails on a block left in `spec.md` (KIT-087 P4). Create `needs/` and `requirements/{functional,non-functional}/` (not under `sdd.flow: feat-only`), `features/`, `decisions/` and `debts/`, and `enablers/` when the product has bounded contexts or technical capabilities whose contracts other parts use (a business or game project; a tooling project, whose product is its own files, usually keeps none): the folder turns the enabler checks on. Decision ids are `DEC-nnn`; when the project numbers decisions per kind, declare the kinds once in `spec.md` (`decision_kinds: {tech: TEC, product: PRD}`) and `check_spec.py` enforces kind and prefix.
 

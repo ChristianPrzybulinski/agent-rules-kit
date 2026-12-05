@@ -18,9 +18,9 @@ An outdated document is worse than a missing one: the agent trusts it. Written a
 | user-visible behavior | `CHANGELOG.md` `Unreleased` section |
 | client↔server contract message | protocol doc + example + `protocol_version` if incompatible |
 | a contract (endpoint, message, event, job, file layout, table or migration, content key, config), with `docs/spec/enablers/` | its row in the owning ENB's Provided contracts (and `providesApis`), or Required contracts on the consumer side, in the same PR; then `spec_trace.py enablers --feat FEAT-nnn` (C18, C19) and `spec_trace.py generate` |
-| decision with trade-off | a decision record in `docs/spec/decisions/` (`DEC-nnn`, or the prefix of its kind when `docs/spec/spec.md` declares `decision_kinds`; state `proposed` until approved) |
+| decision with trade-off | the owning FEAT, including reasons, alternatives and approval; only a project-wide architecture choice gets an ADR in `decisions/` with the declared decision prefix (`sdd-plan` § 5) |
 | feature status | status, history and frontmatter of `docs/spec/features/FEAT-xxx.md` |
-| consciously assumed debt | `docs/spec/debts/DEBT-xxx.md` with a payment trigger |
+| consciously assumed debt | with `sdd.documents: single`, the FEAT Debt section (cross-feature: one shared issue); otherwise `docs/spec/debts/DEBT-xxx.md`; always a trigger and proof, retaining existing DEBT links until migrated |
 
 ## Javadoc / docstring
 
@@ -53,5 +53,5 @@ With `sdd.doc_structure.enabled: true`, `check_docs_structure.py` (the kit's, ru
 
 - PR ready → run the checklist above; an applicable item without an update → PR is not ready.
 - Before closing → search for the old command, name or version, resolve relative links and run the documentation/project checks; grep or run every command, flag, path and symbol the changed text names, and replace a count that will drift (tests, rows, files) with the command that derives it.
-- Doc contradicts code → code wins; fix the doc in the current PR (or open a `DEBT` if it's large).
+- Doc contradicts code → code wins; fix the doc in the current PR (or record debt in the project's selected layout if it's large).
 - Long chat explanation of how something works → candidate for `knowledge/` or `docs/`; do not leave it only in the conversation.

@@ -25,9 +25,12 @@ class InitSpecTemplateTest(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
-    def init(self, kind=None):
+    def init(self, kind=None, split=False):
         if kind:
             (self.repo / ".ai-kit.yaml").write_text(f"project:\n  kind: {kind}\n")
+        if split:
+            with (self.repo / ".ai-kit.yaml").open("a", encoding="utf-8") as profile:
+                profile.write("sdd: {documents: split}\n")
         env = {k: v for k, v in os.environ.items() if k != "CI"}
         result = subprocess.run(["bash", str(SCRIPT), str(self.repo)], capture_output=True, text=True,
                                 errors="replace", check=False, env=env)
@@ -38,7 +41,7 @@ class InitSpecTemplateTest(unittest.TestCase):
         return (self.repo / "docs" / "spec" / "spec.md").read_text(encoding="utf-8")
 
     def test_game_kind_copies_the_game_template(self):
-        result = self.init("game")
+        result = self.init("game", split=True)
         self.assertEqual(self.spec(), (TEMPLATES / "spec-index-game.md").read_text(encoding="utf-8"))
         self.assertIn("from spec-index-game.md (project.kind: game)", result.stdout)
 
@@ -46,22 +49,22 @@ class InitSpecTemplateTest(unittest.TestCase):
         for kind in (None, "business"):
             with self.subTest(kind=kind):
                 (self.repo / "docs" / "spec" / "spec.md").unlink(missing_ok=True)
-                self.init(kind)
+                if (self.repo / ".ai-kit.yaml").exists():
+                    (self.repo / ".ai-kit.yaml").unlink()
+                self.init(kind, split=True)
                 self.assertEqual(self.spec(), (TEMPLATES / "spec-index-business.md").read_text(encoding="utf-8"))
 
     def test_tooling_kind_copies_the_tooling_template_and_only_its_folders(self):
-        """KIT-100: the tooling spec.md carries no sdd: block, which would hide the tooling preset (#348), and the
-        FEAT-only flow keeps no NEED or REQ folder."""
-        result = self.init("tooling")
+        """Explicit split keeps the legacy tooling overview and folders."""
+        result = self.init("tooling", split=True)
         self.assertEqual(self.spec(), (TEMPLATES / "spec-index-tooling.md").read_text(encoding="utf-8"))
         self.assertIn("from spec-index-tooling.md (project.kind: tooling)", result.stdout)
         spec = self.repo / "docs" / "spec"
         self.assertEqual(sorted(p.name for p in spec.iterdir() if p.is_dir()), ["debts", "decisions", "features"])
 
-    def test_the_folders_follow_the_resolved_flow_not_the_kind(self):
-        """init-spec.sh reads sdd.flow: a business project on feat-only and a tooling one back on full each get the
-        folders of their flow."""
-        lite, full = ["debts", "decisions", "features"], ["debts", "decisions", "features", "needs", "requirements"]
+    def test_the_folders_follow_explicit_document_and_flow_settings(self):
+        """Fresh feat-only uses one FEAT folder; explicit full keeps its legacy folders."""
+        lite, full = ["features"], ["debts", "decisions", "features", "needs", "requirements"]
         for profile, folders in (("project:\n  kind: business\nsdd:\n  flow: feat-only\n", lite),
                                  ("project:\n  kind: tooling\nsdd:\n  flow: full\n", full)):
             with self.subTest(profile=profile):
@@ -83,6 +86,93 @@ class InitSpecTemplateTest(unittest.TestCase):
         preset = schema["properties"]["project"]["properties"]["kind"]["x-presets"]["tooling"]["sdd"]
         self.assertEqual({key: sdd[key] for key in preset}, preset)
         self.assertNotIn("from legacy", resolved.stderr)
+
+    def resolved(self) -> dict:
+        result = subprocess.run(["python3", "-B", str(KIT / "platforms/tools/profile.py"), "resolve", "--json",
+                                 str(self.repo)], capture_output=True, text=True, check=False)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        return json.loads(result.stdout)
+
+    def test_fresh_projects_explicitly_choose_single_document_defaults(self) -> None:
+        for kind in ("business", "game", "tooling"):
+            with self.subTest(kind=kind):
+                spec = self.repo / "docs/spec"
+                if spec.exists():
+                    shutil.rmtree(spec)
+                self.init(kind)
+                sdd = self.resolved()["sdd"]
+                self.assertEqual({key: sdd[key] for key in ("documents", "flow", "needs", "journeys")},
+                                 {"documents": "single", "flow": "feat-only", "needs": False, "journeys": False})
+                self.assertNotIn("### Needs", self.spec())
+                self.assertNotIn("### Functional requirements", self.spec())
+                self.assertNotIn("then frozen as history", self.spec())
+                self.assertIn("## Features", self.spec())
+                self.assertFalse(sdd["task_table"])
+                self.assertEqual(sdd["pr_unit"], "feat")
+                self.assertEqual(sorted(p.name for p in spec.iterdir() if p.is_dir()), ["features"])
+                before = (self.repo / ".ai-kit.yaml").read_text(encoding="utf-8")
+                self.init()
+                self.assertEqual((self.repo / ".ai-kit.yaml").read_text(encoding="utf-8"), before)
+
+    def test_legacy_spec_and_explicit_split_or_full_keep_their_profiles(self) -> None:
+        for given in ("sdd: {flow: full}\n", "sdd: {documents: split}\n", "project: {kind: game}\n"):
+            with self.subTest(given=given):
+                spec = self.repo / "docs/spec"
+                if spec.exists():
+                    shutil.rmtree(spec)
+                if given.startswith("project"):
+                    (spec / "requirements").mkdir(parents=True)
+                    (spec / "requirements/REQ-F-001.md").write_text("# Existing record\n", encoding="utf-8")
+                (self.repo / ".ai-kit.yaml").write_text(given, encoding="utf-8")
+                self.init()
+                self.assertEqual((self.repo / ".ai-kit.yaml").read_text(encoding="utf-8"), given)
+                self.assertEqual(self.resolved()["sdd"]["documents"], "split")
+                self.assertEqual(self.resolved()["sdd"]["flow"], "full")
+
+    def test_existing_profile_values_comments_and_custom_root_survive_initialization(self) -> None:
+        given = "# Project configuration\nproject: {kind: game}\nspec_root: specifications\nstacks: {'.': docs}\nsdd:\n    tracker: none # local\n    needs: true\nx-owner: retained\n"
+        (self.repo / ".ai-kit.yaml").write_text(given, encoding="utf-8")
+        self.init()
+        profile = (self.repo / ".ai-kit.yaml").read_text(encoding="utf-8")
+        for line in given.splitlines():
+            self.assertIn(line, profile)
+        self.assertEqual(self.resolved()["sdd"]["tracker"], "none")
+        self.assertEqual(self.resolved()["sdd"]["flow"], "full")
+        self.assertTrue(self.resolved()["sdd"]["needs"])
+        self.assertTrue((self.repo / "specifications/features").is_dir())
+        self.assertTrue((self.repo / "specifications/spec.md").is_file())
+        self.assertFalse((self.repo / "docs/spec").exists())
+
+    def test_fresh_inline_profile_preserves_private_values_and_explicit_options(self) -> None:
+        (self.repo / ".ai-kit.yaml").write_text(
+            "sdd: {tracker: none, journeys: true, x-local: retained}\nx-owner: kept\n", encoding="utf-8")
+        self.init()
+        sdd = self.resolved()["sdd"]
+        self.assertEqual((sdd["documents"], sdd["tracker"], sdd["journeys"]), ("single", "none", True))
+        self.assertTrue((self.repo / "docs/spec/journeys").is_dir())
+        raw = (self.repo / ".ai-kit.yaml").read_text(encoding="utf-8")
+        self.assertIn("x-local: 'retained'", raw)
+        self.assertIn("x-owner: kept", raw)
+
+    def test_explicit_task_orchestration_uses_full_flow_in_single_document(self) -> None:
+        (self.repo / ".ai-kit.yaml").write_text("sdd: {task_table: true, pr_unit: task}\n", encoding="utf-8")
+        self.init()
+        sdd = self.resolved()["sdd"]
+        self.assertEqual((sdd["documents"], sdd["flow"], sdd["task_table"], sdd["pr_unit"]), ("single", "full", True, "task"))
+
+    def test_tooling_offline_delivery_keeps_task_rows(self) -> None:
+        (self.repo / ".ai-kit.yaml").write_text("project: {kind: tooling}\nsdd: {tracker: none}\n", encoding="utf-8")
+        self.init()
+        sdd = self.resolved()["sdd"]
+        self.assertEqual(sdd["flow"], "full")
+        self.assertTrue(sdd["task_table"])
+
+    def test_missing_agents_stops_before_writing_profile_or_spec(self) -> None:
+        (self.repo / "AGENTS.md").unlink()
+        result = subprocess.run(["bash", str(SCRIPT), str(self.repo)], capture_output=True, text=True, check=False)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertFalse((self.repo / ".ai-kit.yaml").exists())
+        self.assertFalse((self.repo / "docs/spec").exists())
 
     def test_an_invalid_kind_stops_before_any_copy(self):
         (self.repo / ".ai-kit.yaml").write_text("project:\n  kind: arcade\n")

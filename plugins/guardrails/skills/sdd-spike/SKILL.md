@@ -15,6 +15,8 @@ allowed-tools:
 
 # SDD lane: Spike
 
+Resolve the profile (`../session/references/project-profile.md`) before choosing documents. With `sdd.documents: single`, read `../sdd-constitution/references/single-document.md` first. Apply its Spike route to the prototype lane below; evidence and a local choice return to the owning FEAT rather than creating a mandatory NEED or decision file. The split-layout instructions below apply only where that reference retains them.
+
 Process: `../sdd-constitution/references/sdd-process.md`. Report template: `../../templates/doc-spike-report.md`.
 
 ## 1. Qualify

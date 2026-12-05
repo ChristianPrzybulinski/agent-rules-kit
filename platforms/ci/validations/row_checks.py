@@ -56,6 +56,7 @@ sys.path.insert(0, str(HERE))
 import check_spec  # noqa: E402
 import pr_gates  # noqa: E402
 from pr_gates import command_allowed, expand_braces, parse_files_cell, path_matches  # noqa: E402
+from spec_records import RecordPath, embedded_paths  # noqa: E402
 
 COLUMNS = ("ID", "Task", "Files", "Proof of completion", "Covers", "Depends on", "Status", "Complexity", "Model",
            "Wave", "Item")
@@ -284,7 +285,11 @@ def enabler_catalog(spec_dir: Path, root: Path) -> dict:
     """{ENB id: {path, code, provides: {contract: consumer ENB ids}, requires: contract ids}} of every ENB that is not
     retired (KIT-116). A file check_spec.py or spec_trace.py would refuse is skipped here: they report it."""
     out = {}
-    for path in check_spec.named_files(spec_dir, "enablers"):
+    try:
+        paths = check_spec.named_files(spec_dir, "enablers") + embedded_paths(spec_dir, "enabler")
+    except (OSError, ValueError) as error:
+        raise UsageError(f"embedded catalog: {error}") from error
+    for path in paths:
         try:
             lines = path.read_text(encoding="utf-8").splitlines()
         except (OSError, UnicodeDecodeError):
@@ -302,7 +307,8 @@ def enabler_catalog(spec_dir: Path, root: Path) -> dict:
         provides = {r.get("Contract", "").strip("`"): set(re.findall(r"ENB-\d{3,}", r.get("Consumers", "")))
                     for r in md_rows(md_section(body, "Provided contracts"))}
         requires = {r.get("Contract", "").strip("`") for r in md_rows(md_section(body, "Required contracts"))}
-        rel = path.resolve().relative_to(root).as_posix() if path.resolve().is_relative_to(root) else str(path)
+        source = path.source if isinstance(path, RecordPath) else path
+        rel = source.resolve().relative_to(root).as_posix() if source.resolve().is_relative_to(root) else str(source)
         out[str(data.get("id") or path.stem)] = {
             "path": rel, "code": re.findall(r"`([^`]+)`", md_section(body, "Code")),
             "provides": {k: v for k, v in provides.items() if k}, "requires": requires - {""}}
@@ -461,7 +467,11 @@ def section_rows(feat: str, first: int, body: str, cfg: Config) -> tuple:
 
 
 def parse_feat(path: Path, cfg: Config) -> list | None:
-    return parse_rows(path.stem, path.read_text(encoding="utf-8"), cfg)
+    try:
+        text = RecordPath(path).read_text(encoding="utf-8")
+    except (OSError, ValueError) as error:
+        raise UsageError(f"feature {path}: {error}") from error
+    return parse_rows(path.stem, text, cfg)
 
 
 def split_clauses(cell: str) -> list:
