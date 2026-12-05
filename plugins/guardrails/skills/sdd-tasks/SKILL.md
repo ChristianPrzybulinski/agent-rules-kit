@@ -13,7 +13,9 @@ allowed-tools:
 
 # SDD 5 — Tasks
 
-Write the rows into the FEAT and land them in a spec PR, then create or reuse its single tracking issue once that table is approved or merged. With `tracker: github`, one FEAT always has one issue; rows, waves, bundles and version blocks never create additional issues. Process: `../sdd-constitution/references/sdd-process.md`. Resolve the project profile first (`../session/references/project-profile.md`) and read `spec_root` and the `sdd` parameters `task_minutes`, `max_chain`, `max_feat_tasks`, `row_check`, `tracker`, `cut_command`, `bundle`, `protected_paths`, `journeys` (`../sdd-constitution/references/sdd-parameters.md`), `passes`, `task_cut` and `decision_folding`. The cut changes GitHub or repository state: run it only on user invocation and never print a token. With `sdd.task_table: false` (the `tooling` preset, set with `sdd.flow: feat-only`; KIT-100) this step does not run: the FEAT is the item, one issue and one PR, and its status follows that PR (`TRACE sync-status`); say so and stop.
+`sdd.documents: single`: `../sdd-constitution/references/single-document.md` overrides.
+
+Land FEAT rows in a spec PR; after table approval or merge, create/reuse its issue. With `tracker: github`, each FEAT has one issue across rows, waves, bundles and versions. Process: `../sdd-constitution/references/sdd-process.md`. Resolve the project profile first (`../session/references/project-profile.md`) and read `spec_root` and the `sdd` parameters `task_minutes`, `max_chain`, `max_feat_tasks`, `row_check`, `tracker`, `cut_command`, `bundle`, `protected_paths`, `journeys` (`../sdd-constitution/references/sdd-parameters.md`), `passes`, `task_cut` and `decision_folding`. The cut mutates GitHub or repository state: only on user invocation; never print tokens. With `sdd.task_table: false` (the `tooling` preset, set with `sdd.flow: feat-only`; KIT-100) this step does not run: the FEAT is the item, one issue and one PR, and its status follows that PR (`TRACE sync-status`); say so and stop.
 
 ## 1. Gate
 

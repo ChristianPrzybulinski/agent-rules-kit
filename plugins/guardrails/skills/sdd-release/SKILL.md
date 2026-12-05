@@ -15,13 +15,15 @@ allowed-tools:
 
 # SDD 9 — Release
 
-Process: `../sdd-constitution/references/sdd-process.md`. In the full flow, takes FEATs that `sdd-review` validated to the product: one release, a test-environment deploy, the owner's acceptance and the flag turned on. Only this step sets a FEAT `delivered` under `release: manual`, and with it the NEEDs whose FEATs are all delivered. It does not review code (skill `review`) or close a FEAT (skill `sdd-review`).
+`sdd.documents: single`: `../sdd-constitution/references/single-document.md` overrides.
+
+Process: `../sdd-constitution/references/sdd-process.md`. In full flow, takes FEATs that `sdd-review` validated to the product: one release, a test-environment deploy, the owner's acceptance and the flag turned on. Only this step sets a FEAT `delivered` under `release: manual`, and with it the NEEDs whose FEATs are all delivered. Code review: `review`; FEAT closure: `sdd-review`.
 
 Under `release: merge` (the default `sdd:` value) `sdd-review` already moved each FEAT and its NEED to `delivered`; this skill then runs only §§ 2–3 and § 7 when the project cuts a version, and changes no status.
 
 ## 1. Group the FEATs
 
-- Resolve the project profile first (`../session/references/project-profile.md`): `spec_root` (every `docs/spec` here), `sdd` (`flow`, `release`, `acceptance`), `changelog`, `release` and `ci`.
+- Resolve the project profile first (`../session/references/project-profile.md`): `spec_root` (`docs/spec` paths), `sdd` (`flow`, `release`, `acceptance`), `changelog`, `release` and `ci`.
 - With `sdd.flow: feat-only`, stop this full-flow procedure here: follow the project's release runbook and skill `git` § 9. Select merged PRs/FEATs and their Unreleased entries, verify the release checks and required smoke/acceptance for that project, then use its release PR/tag process. `TRACE sync-status` already derives FEAT delivery from merge, even with manual version releases; do not require `validated`, run `TRACE deliver`, invent NEEDs/journeys/flags, or change status by hand. All external-effect approvals and rollback requirements still apply.
 - List the candidates: `grep -l '^status: validated' docs/spec/features/*.md`. Group the ones the owner releases together; a FEAT behind a flag goes with its flag plan (§ 5).
 - A FEAT whose `## Closure` is older than a later merge into the files it covers gets `sdd-review` again before it joins.

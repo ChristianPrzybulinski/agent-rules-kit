@@ -106,7 +106,9 @@
     "plugins/guardrails/skills/session/references/kit-proposal.md": 4800,
     "plugins/guardrails/skills/session/references/project-profile.md": 4000,
     "plugins/guardrails/skills/session/references/start.md": 2500,
-    "plugins/guardrails/skills/session/references/two-humans.md": 1800
+    "plugins/guardrails/skills/session/references/two-humans.md": 1800,
+    "plugins/guardrails/skills/sdd-constitution/references/embedded-records.md": 4700,
+    "plugins/guardrails/skills/sdd-constitution/references/single-document.md": 8300
   },
   "workflows": {
     "session-start": {

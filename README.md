@@ -20,6 +20,10 @@ Version: [`VERSION`](VERSION) · History: [`CHANGELOG.md`](CHANGELOG.md) · Cont
 
 `plugins/guardrails/INDEX.md` is generated from the plugin's files by `platforms/tools/gen_index.py`. `VERSION` is the single source of the kit version: `check_kit.py`, `bump_version.py` and `release.yml` read it.
 
+## Feature specifications
+
+Fresh spec initialization uses one canonical FEAT per use case: problem, observable rules and scenarios, local decisions, plan and evidence. Project-wide architecture choices remain separate ADRs. Existing projects keep their split layout until explicitly migrated; `sdd.documents` selects the layout independently of `sdd.flow`. See the [single-document workflow](plugins/guardrails/skills/sdd-constitution/references/single-document.md).
+
 ## Bootstrap
 
 ```bash

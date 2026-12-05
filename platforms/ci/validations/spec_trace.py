@@ -192,6 +192,7 @@ import yaml
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import check_spec  # noqa: E402  (the sdd parameters, resolved from .ai-kit.yaml)
+from spec_records import RecordPath, embedded_paths, parse_embedded, project_document, projected_text  # noqa: E402
 
 MATRIX = "traceability.md"
 
@@ -279,6 +280,7 @@ class Spec:
     errors: list = field(default_factory=list)
     params: dict = field(default_factory=dict)      # the resolved `sdd` block of spec.md (check_spec.py)
     param_errors: list = field(default_factory=list)
+    record_errors: list = field(default_factory=list)
 
     @property
     def steps(self):
@@ -327,7 +329,7 @@ def read_spec(spec, path):
         raise SpecFileError(f"{where}: not UTF-8 ({e.reason} at byte {e.start})") from e
     except OSError as e:
         raise SpecFileError(f"{where}: unreadable ({e.strerror or e})") from e
-    except SpecFileError as e:
+    except (SpecFileError, ValueError) as e:
         raise SpecFileError(f"{where}: {e}") from e
     return data, body
 
@@ -432,6 +434,7 @@ def load(spec_dir: Path, extra_repos: Iterable[str] = ()) -> Spec:
     spec = Spec(root=root, spec_dir=spec_dir, repos=test_roots(root, extra_repos))
     spec.params, spec.param_errors = load_params(spec_dir)
     for path in sorted((spec_dir / "features").glob(feat_glob(spec))):  # KIT-100: sdd.id_prefix.feature
+        path = RecordPath(path)
         data, body = read_spec(spec, path)
         if isinstance(data, dict) and data.get("id"):
             spec.feats[data["id"]] = {"path": path, "requirements": data.get("requirements") or [],
@@ -440,18 +443,57 @@ def load(spec_dir: Path, extra_repos: Iterable[str] = ()) -> Spec:
                                       "issue": data.get("issue") or "",
                                       "title": data.get("title", data["id"])}
             spec.feats[data["id"]].update(feat_versions(data, body))
-    for path in sorted((spec_dir / "requirements").rglob("REQ-*.md")):
+    for path in record_paths(spec_dir, "requirements", "REQ-*.md"):
         data, _ = read_spec(spec, path)
         if isinstance(data, dict) and data.get("id"):
             spec.reqs[data["id"]] = {"path": path, "features": data.get("features") or [],
                                      "title": data.get("title", ""), "status": data.get("status")}
     load_open_needs(spec, spec_dir / "needs")
-    for path in sorted(check_spec.named_files(spec_dir, "processes"), key=lambda p: natural_key(p.name)):  # #356
+    for path in record_paths(spec_dir, "processes", "PROC-*.md"):
         load_process(spec, path)  # before the journeys, whose steps may cite a process
     for path in sorted((spec_dir / "journeys").glob("J-*.md"), key=lambda p: natural_key(p.name)):
         load_journey(spec, path)
     load_enablers(spec)
+    check_record_duplicates(spec)
     return spec
+
+
+RECORD_KINDS = {"requirements": "requirement", "decisions": "decision", "needs": "need",
+                "processes": "process", "debts": "debt", "enablers": "enabler"}
+
+
+def record_paths(spec_dir: Path, sub: str, pattern: str) -> list:
+    """The same logical records regardless of their standalone or embedded storage."""
+    folder = spec_dir / sub
+    paths = check_spec.named_files(spec_dir, sub) if sub in check_spec.NAMED_FILES else \
+        list(folder.glob(pattern) if sub == "needs" else folder.rglob(pattern))
+    try:
+        paths += embedded_paths(spec_dir, RECORD_KINDS[sub]) if sub in RECORD_KINDS else []
+    except (ValueError, OSError) as error:
+        raise SpecFileError(str(error)) from error
+    if sub == "features":
+        paths = [RecordPath(path) for path in paths]
+    return sorted(paths, key=lambda path: natural_key(path.name))
+
+
+def check_record_duplicates(spec: Spec) -> None:
+    seen = {}
+    for sub, pattern in (("features", feat_glob(spec)), ("requirements", "REQ-*.md"),
+                         ("decisions", "*.md"), ("needs", "NEED-*.md"), ("debts", "*.md"),
+                         ("processes", "PROC-*.md"), ("enablers", "ENB-*.md")):
+        for path in record_paths(spec.spec_dir, sub, pattern):
+            try:
+                data, _ = read_spec(spec, path)
+            except SpecFileError:
+                continue  # the owning view reports unreadable standalone governance records
+            rid = data.get("id") if isinstance(data, dict) else None
+            if not rid:
+                continue
+            if rid in seen:
+                error = f"{path}: duplicate id {rid} (also in {seen[rid]})"
+                spec.errors.append(error)
+                spec.record_errors.append(error)
+            seen[rid] = path
 
 
 def listed(data: dict, key: str) -> list:
@@ -472,7 +514,7 @@ def delivered_by_its_feats(spec: Spec, need: dict) -> bool:
 
 def load_open_needs(spec: Spec, needs_dir: Path) -> None:
     """Map each journey and process to the open NEEDs that list it; check_spec.py validates the NEED files."""
-    for path in sorted(needs_dir.glob("NEED-*.md")):
+    for path in record_paths(needs_dir.parent, "needs", "NEED-*.md"):
         data, _ = read_spec(spec, path)
         if not isinstance(data, dict) or not data.get("id") or data.get("status") in NEED_SETTLED:
             continue
@@ -1008,10 +1050,11 @@ def load_enabler(spec, path):
 def load_enablers(spec):
     """enablers/ (KIT-095): every ENB, the provider of each required contract, and the FEATs, decisions and debts
     whose `enablers` names each ENB; nothing without the folder."""
-    if not (spec.spec_dir / "enablers").is_dir():
+    paths = record_paths(spec.spec_dir, "enablers", "ENB-*.md")
+    if not paths:
         return
     first = len(spec.errors)
-    for path in sorted(check_spec.named_files(spec.spec_dir, "enablers"), key=lambda p: natural_key(p.name)):  # #356
+    for path in paths:
         load_enabler(spec, path)
     providers = {api: eid for eid, enabler in spec.enablers.items() for api in enabler["provides"]}
     for eid, enabler in spec.enablers.items():
@@ -1022,7 +1065,7 @@ def load_enablers(spec):
     spec.enabler_errors = spec.errors[first:]
     spec.enabler_links = {eid: {"feature": [], "decision": [], "debt": []} for eid in spec.enablers}
     for sub, kind in (("features", "feature"), ("decisions", "decision"), ("debts", "debt")):
-        for path in sorted((spec.spec_dir / sub).rglob("*.md"), key=lambda p: natural_key(p.name)):
+        for path in record_paths(spec.spec_dir, sub, "*.md"):
             data, _ = read_spec(spec, path)
             if not isinstance(data, dict) or not data.get("id"):
                 continue
@@ -1195,7 +1238,7 @@ def enabler_findings(spec, fid=None, patterns=()):
 
 def enablers_command(spec, fid, globs):
     """`spec_trace.py enablers`: print the C18 and C19 findings; exit 1 on any, 0 when clean or off."""
-    if not (spec.spec_dir / "enablers").is_dir():
+    if not spec.enablers and not (spec.spec_dir / "enablers").is_dir():
         print("enablers: off (no enablers/ folder; C18 and C19 apply once it exists)")
         return 0
     if fid and fid not in spec.feats:
@@ -1747,7 +1790,7 @@ def governance_records(spec, sub, pattern, errors):
     """(id, frontmatter, whole text, path) of each record under SPEC/sub whose frontmatter has an id; a frontmatter
     that does not parse, or a printed value that is not text, goes to errors instead."""
     out = []
-    for path in sorted((spec.spec_dir / sub).rglob(pattern), key=lambda p: natural_key(p.name)):
+    for path in record_paths(spec.spec_dir, sub, pattern):
         try:
             data, _ = read_spec(spec, path)  # #356: not UTF-8 or not YAML, one error per file
         except SpecFileError as error:
@@ -1877,7 +1920,7 @@ def render_governance(spec, profile, records, fid=None):
     lines += (["| Debt | Title | Severity | Trigger | Enablers | Payment |", "|---|---|---|---|---|---|"]
               + rows) if rows else ["none"]
     lines += ["", "## Debt payment (C25)", ""]
-    if not (spec.spec_dir / "enablers").is_dir():
+    if not spec.enablers and not (spec.spec_dir / "enablers").is_dir():
         lines.append("C25: off (no enablers/ folder; it applies once debts and FEATs name ENBs)")
     else:
         lines += debt_findings(spec, debts, feats, decisions, fid) or ["none"]
@@ -2008,7 +2051,7 @@ def inside_kit(path):
 
 def catalog_command(spec, out, force):
     """`spec_trace.py catalog`: write the ENBs as Backstage catalog-info.yaml to `out`; off, exit 0, without enablers/."""
-    if not (spec.spec_dir / "enablers").is_dir():
+    if not spec.enablers and not (spec.spec_dir / "enablers").is_dir():
         print("catalog: off (no enablers/ folder; nothing to export)")
         return 0
     errors = list(spec.errors) + [f"{eid}: owner is empty" for eid, e in spec.enablers.items() if not e["owner"]]
@@ -2059,7 +2102,8 @@ def check(spec):
         errors += index_errors(spec)
     matrix = spec.spec_dir / MATRIX
     # The matrix is required with journeys or processes and kept fresh once it exists; a project with none needs none.
-    if (journeys_on(spec) or (spec.spec_dir / "processes").is_dir() or (spec.spec_dir / "enablers").is_dir()
+    if (journeys_on(spec) or spec.processes or spec.enablers or
+            (spec.spec_dir / "processes").is_dir() or (spec.spec_dir / "enablers").is_dir()
             or matrix.exists()) and (
             not matrix.exists() or matrix.read_text(encoding="utf-8") != render_matrix(spec)):
         errors.append(f"{matrix} is stale or missing: run spec_trace.py generate on the spec directory")
@@ -2074,11 +2118,21 @@ def index_errors(spec):
         return ["spec.md is missing"]
     base = spec.spec_dir.resolve()
     indexed, errors = set(), []
+    embedded = {str(req["path"].relative_to(base)): req["path"] for req in spec.reqs.values()
+                if isinstance(req["path"], RecordPath) and req["path"].record_id}
+    indexed_records = set()
     for line in index.read_text(encoding="utf-8").splitlines():
         if not line.startswith("|"):
             continue
         for match in INDEX_LINK.finditer(line):
-            target = match.group(1).split("#", 1)[0]
+            address = match.group(1)
+            if address in embedded:
+                indexed_records.add(address)
+                continue
+            target, _, anchor = address.partition("#")
+            if target.startswith("features/") and REQ_ID.fullmatch(anchor.upper()):
+                errors.append(f"spec.md: link points to missing record {address}")
+                continue
             if not target or "://" in target:
                 continue
             path = (index.parent / target).resolve()
@@ -2097,6 +2151,7 @@ def index_errors(spec):
                   *(base / "requirements" / "non-functional").glob("REQ-NF-*.md"), *(base / "journeys").glob("J-*.md")]
     errors += [f"{path.relative_to(base).as_posix()} has no row in spec.md"
                for path in sorted(candidates) if path.resolve() not in indexed]
+    errors += [f"{address} has no row in spec.md" for address in embedded if address not in indexed_records]
     return errors
 
 
@@ -2195,7 +2250,7 @@ def release_mode(spec):
 def load_needs(spec_dir):
     """Every NEED file, settled or open: NEED id -> (path, frontmatter)."""
     needs = {}
-    for path in sorted((spec_dir / "needs").glob("NEED-*.md")):
+    for path in record_paths(spec_dir, "needs", "NEED-*.md"):
         data, _ = split_frontmatter(path.read_text(encoding="utf-8"))
         if isinstance(data, dict) and data.get("id"):
             needs[str(data["id"])] = (path, data)
@@ -2465,8 +2520,16 @@ def git(root, *args):
 
 
 def file_at(root, rev, path):
-    shown = git(root, "show", f"{rev}:{path.relative_to(root).as_posix()}")
-    return shown.stdout if shown.returncode == 0 else ""
+    source = path.source if isinstance(path, RecordPath) else path
+    shown = git(root, "show", f"{rev}:{source.relative_to(root).as_posix()}")
+    if shown.returncode != 0:
+        return ""
+    if isinstance(path, RecordPath):
+        records = parse_embedded(source, shown.stdout)
+        if path.record_id:
+            return next((projected_text(record, shown.stdout) for record in records if record.id == path.record_id), "")
+        return project_document(shown.stdout, records)
+    return shown.stdout
 
 
 def changes(spec, base, head):
@@ -2486,6 +2549,7 @@ def changes(spec, base, head):
             found.append((f"{stem} edited", [s for s in spec.all_steps if stem in s.rules]))
         elif re.fullmatch(feat_id_pattern(spec), stem):
             found += feat_changes(spec, base, head, stem, path)
+            found += embedded_changes(spec, base, head, path)
         elif JOURNEY_FILE.match(stem):
             jid = JOURNEY_FILE.match(stem).group(1)
             found.append((f"{jid} edited", spec.journeys.get(jid, {}).get("steps", [])))
@@ -2496,7 +2560,26 @@ def changes(spec, base, head):
     return found
 
 
+def embedded_changes(spec: Spec, base: str, head: str, path: Path) -> list:
+    snapshots = [{record.id: record for record in parse_embedded(path, file_at(spec.root, rev, path))}
+                 for rev in (base, head)]
+    old, new = snapshots
+    found = []
+    for rid in sorted(set(old) | set(new), key=natural_key):
+        before, after = old.get(rid), new.get(rid)
+        if before and after and before.data == after.data and before.body == after.body:
+            continue
+        record = after or before
+        if record.kind == "requirement":
+            found.append((f"{rid} edited", [step for step in spec.all_steps if rid in step.rules]))
+        elif record.kind == "process":
+            found.append((f"{rid} edited", spec.processes.get(rid, {}).get("steps", []) +
+                          [step for step in spec.steps if step.cites == rid]))
+    return found
+
+
 def feat_changes(spec, base, head, fid, path):
+    path = RecordPath(path)
     old_data, old_body = split_frontmatter(file_at(spec.root, base, path))
     new_data, new_body = split_frontmatter(file_at(spec.root, head, path))
     old_rows, new_rows = task_rows(old_body), task_rows(new_body)
@@ -3251,6 +3334,8 @@ def run_command(argv=None):
         return report([f"spec dir does not exist: {spec_dir}"], "")
 
     spec = load(spec_dir, args.repo)
+    if spec.record_errors:
+        return report(spec.record_errors, "")
     matrix = spec.spec_dir / MATRIX
     summary = f"spec-trace: OK ({len(spec.journeys)} journeys, {len(spec.steps)} steps, {len(spec.reqs)} REQs)"
     if spec.processes:

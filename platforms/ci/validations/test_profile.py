@@ -127,6 +127,18 @@ class Defaults(Project):
         (self.root / "docs" / "spec" / "journeys").mkdir()
         self.assertTrue(self.resolve(["sdd"])[0]["sdd"]["journeys"], "journeys stays on when its folder exists")
 
+    def test_document_layout_is_explicit_and_independent_of_the_flow(self) -> None:
+        self.assertEqual(self.resolve()[0]["sdd"]["documents"], "split")
+        for documents in ("single", "split"):
+            for flow in ("full", "feat-only"):
+                with self.subTest(documents=documents, flow=flow):
+                    self.write(".ai-kit.yaml", f"sdd: {{documents: {documents}, flow: {flow}}}\n")
+                    resolved, _, errors = self.resolve(["sdd"])
+                    self.assertEqual(errors, [])
+                    self.assertEqual((resolved["sdd"]["documents"], resolved["sdd"]["flow"]), (documents, flow))
+        self.write(".ai-kit.yaml", "sdd: {documents: combined}\n")
+        self.assertIn("sdd.documents 'combined' is not one of", "\n".join(self.resolve()[2]))
+
     def test_values_merge_over_the_defaults(self):
         self.write(".ai-kit.yaml", "ci:\n  trigger: auto\nsdd:\n  bundle: {rows: 3}\n"
                                    "stacks: {'.': docs, client: godot, server: [java, python]}\n")
@@ -500,7 +512,7 @@ class SchemaContract(unittest.TestCase):
         self.assertNotIn("sdd", SPEC_SCHEMA["properties"])
         self.assertIs(SPEC_SCHEMA["additionalProperties"], False, "a leftover sdd: block is refused, not ignored")
         sdd = SCHEMA["properties"]["sdd"]["properties"]
-        self.assertEqual(len(sdd), 32)
+        self.assertEqual(len(sdd), 33)
         self.assertTrue({"task_cut", "decision_folding"} | KIT_088_SDD_KEYS | KIT_087_P2B_SDD_KEYS <= set(sdd))
         self.assertFalse({"review_rounds", "visual_approval"} & set(sdd))
 
@@ -547,7 +559,9 @@ class SchemaContract(unittest.TestCase):
         jsonschema.Draft202012Validator.check_schema(SCHEMA)
 
     def test_the_resolver_parses_as_python_3_9_and_imports_only_the_standard_library(self):
-        for path in (TOOL, CHECK_SPEC):
+        sources = (TOOL, CHECK_SPEC, CHECK_SPEC.with_name("spec_records.py"))
+        local_modules = {path.stem for path in sources}
+        for path in sources:
             with self.subTest(path=path.name):
                 tree = ast.parse(path.read_text(encoding="utf-8"), feature_version=(3, 9))
                 names = {a.name.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
@@ -555,7 +569,7 @@ class SchemaContract(unittest.TestCase):
                           if isinstance(n, ast.ImportFrom) and n.module and n.level == 0}
                 stdlib = getattr(sys, "stdlib_module_names", None)  # Python 3.10+; the parse above is the 3.9 check
                 if stdlib is not None:
-                    self.assertLessEqual(names - {"yaml", "jsonschema"}, set(stdlib))
+                    self.assertLessEqual(names - {"yaml", "jsonschema"} - local_modules, set(stdlib))
         self.assertNotIn("import yaml", TOOL.read_text(encoding="utf-8"))  # it parses through check_spec.py
 
 
@@ -668,6 +682,23 @@ class CommandLine(Project):
                 result = self.run_tool("resolve", "--json", str(self.root), flags=flags)
                 self.assertEqual(result.returncode, 1, result.stderr)
                 self.assertIn("project.kind 'library' is not one of", result.stderr)
+
+    def test_initialize_sdd_preserves_profiles_with_and_without_pyyaml(self) -> None:
+        self.write("AGENTS.md", "# Project\n")
+        for flags in ((), ("-S",)):
+            for given in ("project: {kind: game}\n", "sdd: {tracker: none, x-local: keep}\n",
+                          "'sdd': # options\n    tracker: none", ""):
+                with self.subTest(flags=flags, given=given):
+                    self.write(".ai-kit.yaml", given)
+                    result = self.run_tool("init-sdd", str(self.root), flags=flags)
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    result = self.run_tool("resolve", "--json", str(self.root), flags=flags)
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    sdd = json.loads(result.stdout)["sdd"]
+                    self.assertEqual((sdd["documents"], sdd["flow"], sdd["needs"], sdd["journeys"]),
+                                     ("single", "full" if "tracker" in given else "feat-only", False, False))
+                    if "tracker" in given:
+                        self.assertEqual(sdd["tracker"], "none")
 
     def test_section_and_usage(self):
         result = self.run_tool("resolve", "--section", "ci", "--json", str(self.root))

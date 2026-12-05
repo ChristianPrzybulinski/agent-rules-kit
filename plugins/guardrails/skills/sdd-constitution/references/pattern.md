@@ -5,6 +5,8 @@ kind: detail
 
 # Our pattern: SysML, DDD, Backstage and SAFe
 
+Roles need not be files: `single-document.md` defines single-FEAT placement.
+
 Each source gives one layer, so the kit invents no vocabulary: SysML names the links, DDD fills the enabler, Backstage
 names the enabler's fields and its export, SAFe names the work. Read it when writing `spec.md`, an ENB or a FEAT, or
 when a link has no name.
