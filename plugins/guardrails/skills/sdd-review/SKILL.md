@@ -23,13 +23,13 @@ Scripts do the mechanical part; the model reads only what they flag. Resolve the
 
 ## 1. Gate the start (script)
 
-`python3 TRACE validate docs/spec FEAT-nnn --at <main sha> --check`. Before the closure record exists it must report only that record missing: every task row done (or superseded by another row, or cancelled by a resync), and every step of a journey that a NEED listing the FEAT names cites its tasks and tests, and so does every step of a process that NEED names in `processes` or that such a journey cites (a citing journey step is filled when the process steps it expands to are). A step still `—` goes back to `sdd-tasks` for the row that fills it.
+`TRACE validate docs/spec FEAT-nnn --at <main sha> --check`. Before the closure record exists it must report only that record missing: every task row done (or superseded by another row, or cancelled by a resync), and every step of a journey that a NEED listing the FEAT names cites its tasks and tests, and so does every step of a process that NEED names in `processes` or that such a journey cites (a citing journey step is filled when the process steps it expands to are). A step still `—` goes back to `sdd-tasks` for the row that fills it.
 
 ## 2. Run the scripts on main
 
-- Task proofs: `RC feat-proofs --feat docs/spec/features/FEAT-nnn*.md --run --gates <gates.json> --cwd <folder>` (`--rows` per folder). Each command runs literally after its paths are checked; a run whose output matches its stack's failure pattern fails even at exit 0 (a Godot `-s` run that prints `Can't load script`, `SCRIPT ERROR` or `Parse Error`); a stack lint flags a command that cannot prove what it names (Maven `-Dtest` with `verify` runs every IT). The project adds patterns with `--patterns`.
-- Stale text and trace: `python3 TRACE lint docs/spec FEAT-nnn` — "Not verified" or an Audit still "Pending", `[PROPOSAL]` in Scope, `[HYPOTHESIS]` in Open questions or a done row, "until/once Tn" whose Tn is done, a Plan row count that differs from the table, a History bullet split by lines inserted inside it, and each listed REQ's proving test missing from its trace row.
-- Broad suite: reuse the record of the last wave's broad suite on `main` ("main green per wave", skill `review`, reference `coordination.md`) when `main` has not moved under the FEAT's files since; otherwise run it once. There is no separate re-run of each REQ's tests.
+- Task proofs: `RC feat-proofs --feat docs/spec/features/FEAT-nnn*.md --run --gates <gates.json> --cwd <folder>` (`--rows` per folder). Keep path/allowlist and stack failure/lint checks (`../review/references/delivery-steps.md`). Exit 1 blocks, 2 is a usage error, 3 means manual/evidence judgment is pending, never proof passed. Verify each pending item through its existing owner/reviewer approval path and record the approver, commit and result in Closure; absent approval blocks. Skipped rows are not executed proofs.
+- Stale text and trace: `TRACE lint docs/spec FEAT-nnn` — "Not verified" or an Audit still "Pending", `[PROPOSAL]` in Scope, `[HYPOTHESIS]` in Open questions or a done row, "until/once Tn" whose Tn is done, a Plan row count that differs from the table, a History bullet split by lines inserted inside it, and each listed REQ's proving test missing from its trace row.
+- Broad suite: apply `../review/references/delivery-steps.md` § Recorded results to reuse the last wave on `main`; otherwise run once on the closure commit. Do not re-run each REQ separately.
 
 ## 3. Judge what the scripts flagged
 
@@ -45,7 +45,7 @@ Scripts do the mechanical part; the model reads only what they flag. Resolve the
 
 | Finding | Outcome |
 |---|---|
-| every script passes after the fixes above, nothing open | `validate … --at <sha>` (no `--check`): `validated`, or `delivered` with its NEED under `release: merge` |
+| executable checks pass, pending manual/evidence items have their required approval recorded, nothing open | `validate … --at <sha>` (no `--check`): `validated`, or `delivered` with its NEED under `release: merge` |
 | a defect in what the FEAT delivered | a new task row in this FEAT (`sdd-tasks` resync); the FEAT stays `in-progress` |
 | a missing test for a REQ clause | a task row in this or a later FEAT; does not block `validated` |
 | a criterion or REQ that is ambiguous or wrong | `sdd-clarify` |

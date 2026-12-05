@@ -185,7 +185,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from fnmatch import fnmatchcase
 from pathlib import Path
-from typing import Iterable
+from typing import Iterable, Literal
 
 import yaml
 
@@ -1342,17 +1342,33 @@ def measured_result(cell: str) -> bool:
     return result not in UNMEASURED_RESULT and not result.startswith("planned:")
 
 
-def closure_shape_gaps(label: str, body: str) -> list[str]:
-    """Require an outcome and a check row with a recorded result, ignoring HTML comments."""
+def closure_acceptance_gaps(label: str, outcomes: list[str], results: list[str],
+                            target: Literal["validated", "delivered"]) -> list[str]:
+    """A storable returned record is not permission to advance a delivery's status."""
+    gaps = []
+    accepted = {"validated", "delivered"} if target == "delivered" else {"validated"}
+    if len(outcomes) != 1 or outcomes[0] not in accepted:
+        gaps.append(f"{label} closure: one accepting outcome is required before {target}; "
+                    "returned or incompatible outcomes cannot advance status")
+    if any(not measured_result(result) or result.strip("*_ ").lower().startswith("not run")
+           for result in results):
+        gaps.append(f"{label} closure: every check needs a measured result before {target}; "
+                    "not run, placeholders and planned results block the transition")
+    return gaps
+
+
+def closure_shape_gaps(label: str, body: str, *,
+                       target: Literal["validated", "delivered"] | None = None) -> list[str]:
+    """Check stored-record shape; a transition also checks acceptance for its actual target."""
     lines = [line.strip() for line in re.sub(r"(?s)<!--.*?-->", "", body).splitlines()]
     outcome = re.compile(r"^(?:\[FACT\]\s*)?Main:\s*`?[0-9a-f]{7,40}`?\s*·\s*\d{4}-\d{2}-\d{2}\s*·"
-                         r"(?:.*·)?\s*outcome\s+(validated|delivered|returned:)")
+                         r"(?:.*·)?\s*outcome\s+(validated\b|delivered\b|returned:)")
     gaps = []
     outcomes = [match.group(1) for paragraph in closure_paragraphs(lines) if (match := outcome.match(paragraph))]
     if not outcomes:
         gaps.append(f"{label} closure has no outcome line (Main: <sha> · <date> · … · outcome …): "
                     "sdd-review writes it before validate")
-    measured, not_run, check_table = False, False, False
+    results, check_table = [], False
     for index, line in enumerate(lines):
         if not (line.startswith("|") and line.endswith("|")):
             check_table = False
@@ -1363,16 +1379,18 @@ def closure_shape_gaps(label: str, body: str) -> list[str]:
             continue
         if not check_table or len(cells) != 3 or all(re.fullmatch(r":?-+:?", cell) for cell in cells):
             continue
-        measured |= measured_result(cells[-1])
-        not_run |= cells[-1].strip("*_ ").lower().startswith("not run")
-    if not measured:
+        results.append(cells[-1])
+    if not any(measured_result(result) for result in results):
         gaps.append(f"{label} closure has no check row with a measured Result: sdd-review writes it before validate")
-    if "validated" in outcomes and not_run:
+    if "validated" in outcomes and any(result.strip("*_ ").lower().startswith("not run") for result in results):
         gaps.append(f"{label} closure: `not run` blocks validated (closure-record.md)")
+    if target is not None:
+        gaps += closure_acceptance_gaps(label, outcomes, results, target)
     return gaps
 
 
-def closure_record_gaps(fid: str, feat: dict) -> list[str]:
+def closure_record_gaps(fid: str, feat: dict, *,
+                        target: Literal["validated", "delivered"] | None = None) -> list[str]:
     """The closure record sdd-review writes before validate: `## Closure`, or a versioned FEAT's block `#### Closure`."""
     block = open_block(feat)
     if block is None:
@@ -1380,12 +1398,12 @@ def closure_record_gaps(fid: str, feat: dict) -> list[str]:
         match = re.search(r"(?ms)^## Closure[ \t]*$(.*?)(?=^## |\Z)", text)
         if not match or not match.group(1).strip():
             return [f"{fid} has no `## Closure` record: sdd-review writes it before validate"]
-        return closure_shape_gaps(fid, match.group(1))
+        return closure_shape_gaps(fid, match.group(1), target=target)
     label = f"{fid} {block['name']}"
     match = re.search(r"(?ms)^#### Closure[ \t]*$(.*?)(?=^#{1,6} |\Z)", block["text"])
     if not match or not match.group(1).strip():
         return [f"{label} has no `#### Closure` record in its version block: sdd-review writes it before validate"]
-    return closure_shape_gaps(label, match.group(1))
+    return closure_shape_gaps(label, match.group(1), target=target)
 
 
 def step_range(steps, first, last):
@@ -2277,7 +2295,8 @@ def closure_gaps(spec, fid, needs):
     gaps = [] if feat["task_status"] else [f"{fid} has no task row with a Status cell"]
     gaps += [f"{fid} {tid} is {state}: every row is done before sdd-review"
              for tid, state in feat["task_status"].items() if state not in ROW_CLOSED]
-    gaps += closure_record_gaps(fid, feat)
+    target = "delivered" if release_mode(spec) == "merge" else "validated"
+    gaps += closure_record_gaps(fid, feat, target=target)
     for nid, (_, need) in needs.items():
         if fid not in listed(need, "features"):
             continue

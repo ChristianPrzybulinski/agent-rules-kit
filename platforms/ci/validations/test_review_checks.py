@@ -1438,7 +1438,7 @@ created: "2026-11-01"
 |---|---|---|---|---|
 | T1 | adds sub | `calc.py` | `python3 -c "import calc; assert calc.sub(3, 1) == 2"` | done |
 | T2 | old importer | `tools/**` | `python3 tools/projection/check.py` | done |
-| T3 | screen | `ui/**` | evidence: screen shop-haircut, owner approves | done |
+| T3 | screen | `ui/**` | evidence: screen `shop-haircut` | done |
 | T4 | replaced | `x/**` | `python3 -c "import sys; sys.exit(1)"` | superseded |
 """
 
@@ -1460,7 +1460,7 @@ class FeatProofsTest(ToolCase):
         self.assertIn("T1", out)
         self.assertIn("exit 0", out)
         self.assertIn("T2: tools/projection/check.py does not exist", out)
-        self.assertIn("T3: not run (no command", out)
+        self.assertIn("T3: PENDING evidence approval (not run)", out)
         self.assertIn("T4: superseded", out)
         self.assertNotIn("exit 1", out)
 
