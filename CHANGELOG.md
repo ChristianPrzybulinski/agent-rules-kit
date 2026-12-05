@@ -4,6 +4,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+### Fixed
+- KIT-058 amendment: compaction resolves each edited directory once per invocation, including paths outside Git, preserving repository order and the existing latency and safety limits.
+
 ## [18.3.0] - 2026-11-29
 
 ### Added
