@@ -7,6 +7,17 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 ### Added
 - KIT-119 (#484): opt-in single-document specifications, selected for fresh projects; embedded records retain existing IDs, schema checks and traceability without separate files. Local decisions and debts stay with the feature; project architecture ADRs and independently maintained shared component contracts remain separate. Existing split projects stay compatible; migration is audited before removing sources.
 
+## [18.4.0] - 2026-12-05
+
+### Added
+- KIT-118 (#481): reviewed character budgets per instruction file and selected workflow, enforced by check.sh; native read-only EN/PT routing and protection probes.
+
+### Changed
+- KIT-118: load session procedures by mode, share the pending-owner policy, reuse only verified unchanged profile resolutions, and route FEAT-only implementation/releases without task-table bookkeeping; retain proof, authorization and independent review gates. Correct the protocol profile source and Codex hook/profile compatibility wording.
+
+### Fixed
+- KIT-058 amendment: compaction resolves each edited directory once per invocation, including paths outside Git, preserving repository order and the existing latency and safety limits.
+
 ## [18.3.0] - 2026-11-29
 
 ### Added

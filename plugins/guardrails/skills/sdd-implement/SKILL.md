@@ -21,27 +21,21 @@ Process: `../sdd-constitution/references/sdd-process.md`. Parameters: the projec
 
 ## 1. Take the FEAT and the mode
 
-Resolve the project profile first (`../session/references/project-profile.md`): `spec_root`, `sdd` (`pr_unit`, `commits_by`, `tracker`), `stacks`, `tests`, `quality` and `evidence` (`visual_approval`).
+Resolve the project profile first (`../session/references/project-profile.md`): `spec_root`, `sdd` (`flow`, `task_table`, `pr_unit`, `commits_by`, `tracker`), `stacks`, `tests`, `quality` and `evidence` (`visual_approval`).
 
-| Argument | Mode | Takes |
-|---|---|---|
-| `FEAT-nnn Tn` | task | that row, once ready |
-| `FEAT-nnn` | feat | every ready row, wave by wave (§ 4) |
-| `FEAT-nnn fix <PR>` | fix | only the PR's open findings, on its branch, by the executor that opened it, until each `close_when` holds |
+When `sdd.flow: feat-only` and `sdd.task_table: false`, use `references/feat-only.md` before the row instructions below. Its single delivery reuses § 2's test, self-check and review gates; do not create NEEDs, REQs, task rows or wave bookkeeping to satisfy this skill.
 
-- Read the FEAT once: Scope, acceptance criteria (CA), Plan, Tasks, Decisions, and the Verification of the REQs it lists.
-- With a canonical FEAT `issue`, orient by each row's Status and its History/PR evidence, never by the shared issue's labels or closure. A row is ready when it is todo and every `Depends on` row is done. Legacy task issues and local TASK files (`tracker: none`, `docs/spec/tasks/`) remain their rows' state source until explicitly migrated; never prefer an old progress file.
-- `pr_unit: task` opens one PR per row; `feat` one PR per FEAT, one commit series per row. Each PR unit gets its own worktree from `main`: `git worktree add ../<repo>-<slug> -b feature/FEAT-nnn-Tn-<slug> main` (`references/worktrees.md`).
+Read the FEAT once: Scope, acceptance criteria (CA), Plan and Decisions. In the full flow also read Tasks and the listed REQs' Verification, then select the mode and ready rows with `references/task-rows.md`. Worktree policy: `references/worktrees.md`.
 
 ## 2. Run the task cycle
 
-1. Orient: the row's Files and Proof, the Plan § it points to, `<repo>/AGENTS.md`, `git log --oneline -20`. Record that row as doing with its execution reference; use the legacy item state only for an unmigrated task or local TASK file.
+1. Orient (full flow; FEAT-only uses its route): the row's Files and Proof, the Plan § it points to, `<repo>/AGENTS.md`, `git log --oneline -20`. Record that row as doing with its execution reference; use the legacy item state only for an unmigrated task or local TASK file.
 2. Red (`references/tdd.md`): write the test from the REQ's example or counterexample, or the row's CA, before the code. Run it and keep the failing line: it fails for the right reason (the missing behavior), not an import, typo or fixture error. Exceptions, named in the PR's `## Red`: a characterization test of existing behavior (`references/characterization.md`), or a manual proof with why no honest test exists.
 3. Green: the smallest change on the YAGNI ladder (`references/coding.md` § 2), in the layer the Plan names; stack detail in `references/godot/README.md`, `references/java/README.md` or `references/assets.md`.
 4. Refactor with the tests green; no behavior change.
 5. Prove: run locally only the TDD loop (the row's Proof and the unit and integration tests covering the changed files) and the linters; CI runs the rest on the pushed head (`references/test-gates.md` § 3). Run a stack's recipe (`test`, `lint`, `boot`, `verify`) from the kit's just module for the folder's stack in the project profile, `just -f "$KIT/platforms/kits/just/<stack>.just" -d <folder> <recipe>`; the project keeps no justfile (`references/recipes.md`, KIT-085). A failure with no named cause goes to skill `investigate` before any fix.
 6. Self-check: `references/task-pr.md` § Self-check.
-7. Deliver: commit (`commits_by`), open the PR with `## Red`, the `proof` block and the executor line (`references/task-pr.md`), and record the row's PR on the FEAT issue; keep its Status doing until delivery is verified. A row PR uses `Refs`, never closes the shared FEAT issue.
+7. Deliver: commit (`commits_by`), open the PR with `## Red`, the `proof` block and the executor line (`references/task-pr.md`), and record the PR on the FEAT issue. In the full flow keep the row doing until delivery is verified; a row PR uses `Refs`, never closes the shared FEAT issue. FEAT-only follows its route for closure.
 
 - A test outside Files that reads a changed file may be widened under `## Files widened`: existing test paths only, each with its reason. An assertion changed to make a test pass is no widening: stop with `[BLOCKER]`.
 - `commits_by: orchestrator`: the executor leaves the worktree uncommitted and the orchestrator commits. A round that cannot run the proof (no shell) says so on its `## Proof` line; the gates run it, and the PR is not READY before they do.
@@ -58,12 +52,12 @@ Resolve the project profile first (`../session/references/project-profile.md`): 
 
 ## 4. Run a wave in parallel
 
-Feat mode runs the FEAT wave by wave: `references/parallel-waves.md` (wave 0 alone, one worktree per ready row, read-ahead workers while a row waits (`references/read-ahead.md`), the lead integrates and keeps `main` green per wave); whether two rows' shared files really conflict: `references/measure-conflicts.md`.
+Full-flow feat mode runs the FEAT wave by wave: `references/parallel-waves.md` (wave 0 alone, one worktree per ready row, read-ahead workers while a row waits (`references/read-ahead.md`), the lead integrates and keeps `main` green per wave); whether two rows' shared files really conflict: `references/measure-conflicts.md`.
 
 ## 5. Close
 
 - Each choice the spec did not fix gets one line in the FEAT's `## Decisions`: `YYYY-MM-DD T<n> (<PR>): chose X over Y because Z`; the action log stays in the PR body.
 - Update CHANGELOG, README and API docs in the same PR (`references/living-docs.md`; a new dependency: `references/dependency-search.md`); a PR that changes a contract updates its ENB catalog row when the project keeps `docs/spec/enablers/`.
-- Never push to `main`, force-push, rebase or merge your own PR. After each row merges with its proofs green, use `TRACE mark-done` with the row id and merged PR; record other row transitions with evidence in History. After the FEAT's last row merges, `sdd-review` closes the FEAT and its issue.
+- Never push to `main`, force-push, rebase or merge your own PR. In the full flow, after each row merges with its proofs green, use `TRACE mark-done` with the row id and merged PR; record other row transitions with evidence in History. After the FEAT's last row merges, `sdd-review` closes the FEAT and its issue.
 
-Done when: each row's test failed first (or `## Red` names the exception), each Proof and DoD command passes with literal output in its PR, every diff stays inside Files plus declared widenings, each row has its PR or blocker recorded with evidence, and incomplete merged behavior is flagged with expiry handling.
+Done when: each delivery item's test failed first (or `## Red` names the exception), each Proof and DoD command passes with literal output in its PR, every diff stays inside Files plus declared widenings, each row has its PR or blocker recorded with evidence, and incomplete merged behavior is flagged with expiry handling.

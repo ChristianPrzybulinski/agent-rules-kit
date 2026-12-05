@@ -1,5 +1,5 @@
 ---
-description: Resolves the project profile (.ai-kit.yaml) and names the kit tools a skill runs, with their paths. Load at each skill's first step.
+description: Resolves the project profile (.ai-kit.yaml) and names the kit tools a skill runs, with their paths. Reuse unchanged resolutions within the session.
 kind: detail
 ---
 
@@ -19,7 +19,9 @@ None holds it → say so and stop; the install is missing (`bootstrap.sh`), neve
 
 ## 2. Resolve the profile
 
-Run from the project root, once per skill run:
+Run from the project root when no valid resolution for the required sections is already in this session:
+
+Reuse only for the same canonical project root and KIT checkout, with the same contents (including absence) of `.ai-kit.yaml`, `profile.py`, its imported parser, schema, presets and `KIT/VERSION`, plus existence of the resolved `spec_root/journeys` directory. Verify those inputs are unchanged before reuse; after an edit, checkout switch, compaction without their recorded identity, or any uncertainty, resolve again. Cache only successful results and only the sections actually resolved. This is session context reuse, not a persistent cache; never reuse another repository's profile.
 
 ```bash
 python3 "$KIT/platforms/tools/profile.py" resolve --json [--section <name>] .

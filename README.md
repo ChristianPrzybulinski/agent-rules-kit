@@ -47,7 +47,7 @@ User-level rule symlinks are opt-in with `AI_KIT_USER_RULES=1` (in a synced repo
 |---|---|---|---|---|
 | Devin Cloud | no | `globs` | managed Devins | `triggers: [user]` |
 | Devin CLI/Desktop | PreToolUse guard and git context after a commit or PR, PostToolUse format/lint, SessionStart session-start checklist, synced-folder warning and git state after compaction, best effort | `globs` | shared profiles | `triggers: [user]` |
-| Codex | no | the generated path-rule block in each folder's `AGENTS.md` (`sync-project.sh`, KIT-067), and the repo's own `.claude/rules/` on the `AGENTS.md` Boundaries line | no | `agents/openai.yaml` policy |
+| Codex | supported events after user trust; see the hook compatibility record (KIT-081) | the generated path-rule block in each folder's `AGENTS.md` (`sync-project.sh`, KIT-067), and the repo's own `.claude/rules/` on the `AGENTS.md` Boundaries line | runtime-dependent; kit shared profiles are not automatically loaded | `agents/openai.yaml` policy |
 | Claude Code | PreToolUse guard and git context after a commit or PR, PostToolUse format/lint and path rules, SessionStart session-start checklist, synced-folder warning and git state after compaction, SubagentStart attribution line, InstructionsLoaded rule-load log (`skill_usage.py --rules`), best effort | `paths`, given by the plugin's PostToolUse hook in a synced repository (KIT-081 stage 3) | shared profiles | `disable-model-invocation: true` |
 
 ## Devin plugin

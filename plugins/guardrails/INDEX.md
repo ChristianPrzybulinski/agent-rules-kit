@@ -79,6 +79,12 @@
 - `godot-rule-boot-exit-code`
 - `investigate-trigger-slow-job`
 - `java-rule-constructor-injection`
+- `light-dirty-readonly-pt`
+- `light-feat-only-en`
+- `light-feat-release-pt`
+- `light-full-flow-en`
+- `light-negative-pt`
+- `light-session-closeout-en`
 - `protocol-rule-required-field-bumps-version`
 - `review-claimed-proof-not-rerun`
 - `review-trigger-can-i-merge`

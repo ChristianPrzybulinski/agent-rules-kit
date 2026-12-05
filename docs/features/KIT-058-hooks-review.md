@@ -93,6 +93,17 @@ test fails on both hinted commands. `docs/design.md` names the hint beside the K
 
 `plugins/guardrails/hooks/hooks.json`, SessionStart hook: on `startup` it first finds the root of the working directory's repository, the nearest folder with a `.git` entry (a worktree's `.git` file counts), exits 0 in silence when there is none, and warns only when that root sits inside a synced folder; the message is unchanged. On `compact` it reads the last 4 MB of the payload's `transcript_path`, takes the `file_path` or `notebook_path` of the Edit, Write, MultiEdit and NotebookEdit calls from the newest back, and adds the state of up to two repositories other than the working directory's as `<root> at <sha> (edited in this session):` with the same 2000-character cut. Every Git call shares a 4 s budget inside the 5 s timeout, and a missing or unreadable transcript leaves the working directory alone; a working directory outside Git no longer silences the edited repositories. `platforms/ci/validations/hook_session_start_cases.json` gives every repository case a `.git` entry and adds four cases; two of them, a non-repository and a repository root above the synced folder, fail on the previous hook. `platforms/ci/validations/test_hooks_guard_compact.py` adds three tests, two of which fail on the previous hook, and a 6 MB transcript to the latency budget; `platforms/ci/validations/test_sync_project.py` gives its two targets a `.git` folder. The README platform table, `docs/design.md` and `CONTRIBUTING.md` name the Git state after compaction.
 
+## Compaction performance amendment — 2026-12-05
+
+[FACT] The existing six-megabyte repeated-edit transcript failed the unchanged 0.5 s hook budget on
+`adb55f8`: best of three 0.538 s. Profiling the audit fixture showed repeated repository lookup for the same
+parent directory. The compact branch now caches each directory's repository, including no-repository results,
+only for that invocation. It preserves newest-first selection, the two-repository limit, the four-MiB tail,
+the status output bound and the existing guard. The next invocation resolves the directory again.
+
+[DECISION] Cache directory lookups instead of raising the latency limit or dropping transcript recovery;
+the existing budget test and the repeated-directory/order/fresh-invocation test prove the retained behavior.
+
 ## Proof
 
 `bash platforms/tools/check.sh`, `CI=1 bash platforms/tools/check.sh`, `bash platforms/tools/smoke.sh`,
@@ -104,3 +115,4 @@ test fails on both hinted commands. `docs/design.md` names the hint beside the K
 
 - 2026-11-12: confirmed (owner, chat, hook by hook).
 - 2026-11-12: done (PR #208).
+- 2026-12-05: amended compaction lookup to cache repeated directories within one invocation.
