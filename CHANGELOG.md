@@ -10,6 +10,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 ### Changed
 - KIT-118: load session procedures by mode, share the pending-owner policy, reuse only verified unchanged profile resolutions, and route FEAT-only implementation/releases without task-table bookkeeping; retain proof, authorization and independent review gates. Correct the protocol profile source and Codex hook/profile compatibility wording.
 
+### Fixed
+- KIT-058 amendment: compaction resolves each edited directory once per invocation, including paths outside Git, preserving repository order and the existing latency and safety limits.
+
 ## [18.3.0] - 2026-11-29
 
 ### Added
