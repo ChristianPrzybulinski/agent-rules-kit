@@ -198,6 +198,28 @@ class HooksTest(unittest.TestCase):
         self.assertIn(str(work) + " at ", context)
         self.assertIn("(edited in this session):\n## feat/edited", context)
 
+    def test_compact_repeated_directories_preserve_order_and_refresh_between_calls(self) -> None:
+        work = self.make_repo("work", "feat/edited")
+        older = self.make_repo("older", "feat/older")
+        scratch = self.dir / "scratch"
+        scratch.mkdir()
+        transcript = self.write_transcript(older / "a.txt", work / "a.txt", work / "other.txt",
+                                           *([scratch / "notes.txt"] * 100))
+        first = self.compact_with_transcript(self.dir, transcript)
+        self.assertEqual(first.returncode, 0, first.stderr)
+        context = json.loads(first.stdout)["hookSpecificOutput"]["additionalContext"]
+        self.assertLess(context.index(str(work)), context.index(str(older)))
+        self.assertEqual(context.count(str(work) + " at "), 1)
+        self.assertNotIn(str(scratch), context)
+
+        # A negative result belongs to one invocation, not the next compaction.
+        self.git("init", "-q", "-b", "feat/new", str(scratch))
+        second = self.compact_with_transcript(self.dir, transcript)
+        self.assertEqual(second.returncode, 0, second.stderr)
+        context = json.loads(second.stdout)["hookSpecificOutput"]["additionalContext"]
+        self.assertLess(context.index(str(scratch)), context.index(str(work)))
+        self.assertNotIn(str(older), context)
+
     def test_compact_without_a_readable_transcript_reports_cwd_only(self):  # KIT-058
         work = self.make_repo("work", "feat/edited")
         (self.dir / "bad.jsonl").write_bytes(b"\xff\xfe" + b"{" * 1000)
