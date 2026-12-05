@@ -13,4 +13,3 @@ kind: detail
 
 - With a canonical FEAT `issue`, orient by each row's Status and its History/PR evidence, never by the shared issue's labels or closure. A row is ready when it is todo and every `Depends on` row is done. Legacy task issues and local TASK files (`tracker: none`, `docs/spec/tasks/`) remain their rows' state source until explicitly migrated; never prefer an old progress file.
 - `pr_unit: task` opens one PR per row; `feat` one PR per FEAT, one commit series per row. Each PR unit gets its own worktree from `main`: `git worktree add ../<repo>-<slug> -b feature/FEAT-nnn-Tn-<slug> main` (`worktrees.md`).
-
