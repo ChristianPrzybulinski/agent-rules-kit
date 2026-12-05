@@ -38,11 +38,11 @@ b. Load only the applicable detail, using Scope above; list skipped rows as not 
 | Journey/process links | functional/full with journeys or enablers, except feat-only | `references/workflow-checks.md` § Journey and process links |
 | C16, C17 | full with passes or version blocks, respectively | `references/version-checks.md` |
 | C18, C19, C25 | full/all with enablers; C18 excluded in feat-only | `references/catalog-checks.md` |
-| C20–C24 | applicable duplicate rows or supplied `similar=`; missing output blocks only with processes, enablers or versions | `references/duplicates.md` |
+| C20–C24 | functional/full/all, selected rows only; missing `similar=` is high with processes, enablers or Versions, otherwise a note | `references/duplicates.md` |
 | Task cut (§ 1 d) | full with task_table and rows not done/cancelled | `references/workflow-checks.md` § Task cut |
 | Decision folding (§ 1 e) | full, FEAT not delivered/cancelled | `references/workflow-checks.md` § Decision folding |
 
-c. Tool outputs are evidence, not an automatic verdict: keep printed severity, judge candidate lines, and deduplicate the same failure reported by two tools. A crash, truncated output or missing success/result contract is an applicable check not run (high), never no findings. A tool's nonzero exit alone does not promote a documented medium finding to high. No artifact or result supplied means that part is unverified, not passed.
+c. Check every applicable required input even when another already blocks. Tool outputs are evidence, not an automatic verdict: keep printed severity, judge candidate lines, and deduplicate the same failure reported by two tools. A crash, truncated output or missing success/result contract is an applicable check not run (high), never no findings. A tool's nonzero exit alone does not promote a documented medium finding to high. No artifact or result supplied means that part is unverified, not passed.
 
 ## 2. Judgment checks
 
