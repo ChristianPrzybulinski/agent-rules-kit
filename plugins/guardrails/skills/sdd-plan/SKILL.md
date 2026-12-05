@@ -5,12 +5,7 @@ argument-hint: "NEED-nnn [technical constraints]"
 triggers:
   - user
 disable-model-invocation: true
-allowed-tools:
-  - read
-  - glob
-  - grep
-  - edit
-  - exec
+allowed-tools: [Read, Glob, Grep, Edit, Bash, exec]
 ---
 
 # SDD 4 — Plan

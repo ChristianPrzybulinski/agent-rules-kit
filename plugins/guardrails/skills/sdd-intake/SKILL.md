@@ -5,12 +5,7 @@ argument-hint: "<request in natural language> | <finding with its evidence>"
 triggers:
   - user
   - model
-allowed-tools:
-  - read
-  - glob
-  - grep
-  - edit
-  - exec
+allowed-tools: [Read, Glob, Grep, Edit, Bash, exec]
 ---
 
 # SDD entry — Intake

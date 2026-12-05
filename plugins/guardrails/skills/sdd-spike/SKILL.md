@@ -5,12 +5,7 @@ argument-hint: "[topic] [max-days]"
 triggers:
   - user
 disable-model-invocation: true
-allowed-tools:
-  - read
-  - grep
-  - glob
-  - exec
-  - edit
+allowed-tools: [Read, Grep, Glob, Bash, exec, Edit]
 ---
 
 # SDD lane: Spike

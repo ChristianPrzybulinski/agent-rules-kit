@@ -4,6 +4,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+### Fixed
+- KIT-119 (#482): skill preapproval uses Claude case-sensitive tool names, retaining the paired `exec` shell alias; schema and validator reject the ineffective lowercase contract. Preserve logical tool categories and document Codex session/sandbox enforcement. Add explicit version-pinned local execution probes and CI vocabulary regression tests. No global client permissions or install layout changes; Devin runtime validation is outside scope.
+
 ## [18.4.0] - 2026-12-05
 
 ### Added

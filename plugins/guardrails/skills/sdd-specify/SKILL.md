@@ -5,12 +5,7 @@ argument-hint: "NEED-nnn"
 triggers:
   - user
   - model
-allowed-tools:
-  - read
-  - glob
-  - grep
-  - edit
-  - exec
+allowed-tools: [Read, Glob, Grep, Edit, Bash, exec]
 ---
 
 # SDD 1 — Specify

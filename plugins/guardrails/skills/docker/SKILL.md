@@ -5,12 +5,7 @@ argument-hint: "[up | diagnose | deploy] [service | host]"
 triggers:
   - user
   - model
-allowed-tools:
-  - read
-  - grep
-  - glob
-  - exec
-  - edit
+allowed-tools: [Read, Grep, Glob, Bash, exec, Edit]
 ---
 
 # Docker hosts

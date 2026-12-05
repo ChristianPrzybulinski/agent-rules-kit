@@ -38,6 +38,7 @@ in `../features/` in their own format. Classify claims: `[FACT]` `[DECISION]` `[
 | [KIT-116](features/KIT-116.md) | A row that adds an enabler consumer lists both ENB files | delivered | #437 |
 | [KIT-117](features/KIT-117.md) | Require an evidenced why chain on fix and improvement PRs, checked as a WARN | delivered | #455 |
 | [KIT-118](features/KIT-118.md) | Bound instruction growth and load only the applicable workflow | delivered | — |
+| [KIT-119](features/KIT-119.md) | Correct skill permission contracts for Claude and Codex | planned | — |
 
 ## Decisions
 

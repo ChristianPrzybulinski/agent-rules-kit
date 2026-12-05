@@ -5,12 +5,7 @@ argument-hint: "FEAT-nnn"
 triggers:
   - user
 disable-model-invocation: true
-allowed-tools:
-  - read
-  - glob
-  - grep
-  - edit
-  - exec
+allowed-tools: [Read, Glob, Grep, Edit, Bash, exec]
 ---
 
 # SDD 8 — Review the FEAT on main
