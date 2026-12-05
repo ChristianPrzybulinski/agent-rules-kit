@@ -73,3 +73,25 @@ class RecordParserTest(unittest.TestCase):
         text = "```markdown\n## req-f-001\n## **REQ-F-001**\n```\n\n" + RECORD
         record, = parse_embedded(Path("features/FEAT-001.md"), text)
         self.assertEqual(record.anchor, "req-f-001")
+
+    def test_commented_records_are_not_link_targets(self) -> None:
+        for suffix in ("\n-->", ""):
+            with self.subTest(closed=bool(suffix)):
+                self.assertEqual(parse_embedded(Path("feature.md"), "<!--\n" + RECORD + suffix), [])
+
+    def test_commented_headings_do_not_steal_anchors_or_end_record_bodies(self) -> None:
+        comment = "<!--\n## req-f-001\n#### Hidden heading\n-->\n"
+        text = comment + RECORD.replace("#### Statement", comment + "#### Statement")
+        record, = parse_embedded(Path("feature.md"), text)
+        self.assertIn(comment, record.body)
+        self.assertIn("## Statement", record.body)
+        self.assertIn("The system must preserve text.", record.body)
+        self.assertEqual(text[record.start:record.body_start].splitlines()[0], "### REQ-F-001")
+        self.assertEqual(text[record.end:], "## History\n\nParent history.\n")
+
+    def test_comment_delimiters_in_fenced_code_remain_literal(self) -> None:
+        example = "```html\n<!--\n```\n"
+        text = example + RECORD.replace("The system must preserve text.", example)
+        record, = parse_embedded(Path("feature.md"), text)
+        self.assertIn(example, record.body)
+        self.assertNotIn("Parent history", record.body)

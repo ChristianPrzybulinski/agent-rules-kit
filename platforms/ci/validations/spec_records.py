@@ -72,18 +72,48 @@ def markdown_lines(text: str) -> list[SourceLine]:
     return out
 
 
+def visible_markdown(text: str) -> str:
+    """Mask HTML comments without moving source spans; fenced text stays literal."""
+    lines, comment, fence = [], False, None
+    for line in text.splitlines(keepends=True):
+        marker = FENCE.match(line.rstrip("\r\n"))
+        if fence is not None:
+            if marker and marker[1][0] == fence[0] and len(marker[1]) >= len(fence) and not marker[2].strip():
+                fence = None
+            lines.append(line)
+            continue
+        if not comment and marker:
+            fence = marker[1]
+            lines.append(line)
+            continue
+        cursor, visible = 0, []
+        while cursor < len(line):
+            start = cursor if comment else line.find("<!--", cursor)
+            if start < 0:
+                visible.append(line[cursor:])
+                break
+            visible.append(line[cursor:start])
+            close = line.find("-->", start if comment else start + 4)
+            end = len(line) if close < 0 else close + 3
+            visible.append(re.sub(r"[^\r\n]", " ", line[start:end]))
+            comment, cursor = close < 0, end
+        lines.append("".join(visible))
+    return "".join(lines)
+
+
 def shift_headings(text: str, amount: int) -> str:
     """Shift actual headings only; fenced examples keep their original bytes."""
     lines, fence = [], None
-    for line in text.splitlines(keepends=True):
-        marker = FENCE.match(line.rstrip("\r\n"))
+    visible = visible_markdown(text).splitlines(keepends=True)
+    for line, scanned in zip(text.splitlines(keepends=True), visible):
+        marker = FENCE.match(scanned.rstrip("\r\n"))
         if marker:
             token, tail = marker.groups()
             if fence is None:
                 fence = token
             elif token[0] == fence[0] and len(token) >= len(fence) and not tail.strip():
                 fence = None
-        heading = HEADING.fullmatch(line.rstrip("\r\n")) if fence is None and not marker else None
+        heading = HEADING.fullmatch(scanned.rstrip("\r\n")) if fence is None and not marker else None
         if heading:
             depth = len(heading[1]) + amount
             if not 1 <= depth <= 6:
@@ -149,7 +179,7 @@ def parse_embedded(source: Path, text: str | None = None,
                    loader: Callable = yaml_loader) -> list[EmbeddedRecord]:
     """Read records without changing files; reject malformed fences, IDs and nested records."""
     text = source.read_text(encoding="utf-8") if text is None else text
-    document = RecordSource(source, text, markdown_lines(text))
+    document = RecordSource(source, text, markdown_lines(visible_markdown(text)))
     records, fence = [], None
     skip_until = -1
     for index, line in enumerate(document.lines):
@@ -194,7 +224,7 @@ def heading_anchor(title: str) -> str:
 
 def heading_counts(text: str) -> dict[str, int]:
     counts, fence = {}, None
-    for line in markdown_lines(text):
+    for line in markdown_lines(visible_markdown(text)):
         marker = FENCE.match(line.text)
         if marker:
             token, tail = marker.groups()

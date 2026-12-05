@@ -45,6 +45,15 @@ class SingleDocumentTest(unittest.TestCase):
         self.assertIn("[REQ-F-001](features/FEAT-001.md#req-f-001)", trace.render_matrix(spec))
         self.assertEqual(trace.symmetry_errors(spec), [])
 
+    def test_commented_record_cannot_satisfy_a_requirement_reference(self) -> None:
+        self.path.write_text(self.feature + "\n<!--\n" + embedded(self.requirement, "requirement") + "\n-->\n", encoding="utf-8")
+        result = self.check_spec()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("REQ-F-001", result.stderr)
+        spec = trace.load(self.spec)
+        self.assertNotIn("REQ-F-001", spec.reqs)
+        self.assertNotIn("features/FEAT-001.md#req-f-001", trace.render_matrix(spec))
+
     def test_invalid_schema_and_missing_backlink_are_rejected(self) -> None:
         for old, new, expected in (("priority: must", "priority: invalid", "schema requirement"),
                                    ("features: [FEAT-001]", "features: []", "features does not list FEAT-001")):
