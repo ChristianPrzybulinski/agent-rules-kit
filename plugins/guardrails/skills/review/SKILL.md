@@ -1,6 +1,6 @@
 ---
 name: review
-description: Completion verdict, claim check and PR gates. Use when asking “is it done?”, preparing a PR or testing a claim. Not for fixing failures (skill sdd-implement).
+description: Use when checking completion, PRs or claims. Preserve the returned READY/PARTIAL/NOT READY label in your final answer. Not for fixes (sdd-implement).
 argument-hint: "[FEAT-nnn Tn | PR <n> | spec path | request | claim | --pr <n> | --batch <PRs>]"
 triggers:
   - user

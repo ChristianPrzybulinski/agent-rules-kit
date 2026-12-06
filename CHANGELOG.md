@@ -4,6 +4,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+### Fixed
+- #491: ask the parent assistant to preserve the returned review verdict label in its final answer, so a forked review does not lose its explicit readiness status when summarized.
+
 ## [18.6.0] - 2026-12-06
 
 ### Changed
