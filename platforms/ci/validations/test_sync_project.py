@@ -65,6 +65,14 @@ class SyncProjectCheckTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("consistent with kit", result.stdout)
 
+    def test_standalone_sync_runs_no_unrelated_startup_hook(self) -> None:
+        for args in ((), ("--check",)):
+            with self.subTest(args=args):
+                result = self.run_sync(*args, env={"CLAUDE_PLUGIN_ROOT": "", "CLAUDE_PLUGIN_DATA": ""})
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertNotIn("can't open file", result.stderr)
+                self.assertNotIn("path_rules.py", result.stderr)
+
     def test_stale_citation_fails(self):
         self.write_md("docs/spec/decisions/DEC-001-x.md", "# DEC-001\n\n" + STALE + "\n")
         result = self.run_sync("--check")
