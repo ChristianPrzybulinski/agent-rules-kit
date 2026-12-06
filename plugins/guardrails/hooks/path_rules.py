@@ -12,9 +12,8 @@ NotebookEdit, Bash and Grep.
 - Rules: the project's stacks select the rules through sync-profiles.txt next to this file, as they selected the
   copies: the `stacks` of `.ai-kit.yaml`, through the kit resolver (read by hook_profile.py beside this file, cached
   per session). No stacks, no resolver or a refused profile give no rule: since KIT-087 P4 the profile list an older
-  marker holds is not read. A rule's globs are the kit's own:
-  the :<dir> and sdd.rule_paths folder scopes the copies carried only narrowed them, and the Codex AGENTS.md blocks
-  keep them.
+  marker holds is not read. rule_applicability.py shares selection and effective globs with sync-project.sh:
+  explicit rule_paths win over stack folders; spec_root is repository-relative, with explicit prefixes supported.
 - Match: the candidates are tool_input file_path, notebook_path and path, and the path-like words of a Bash command
   (`cat a.gd`, `sed -n '1,20p' ./src/a.gd`, the files of a `for f in ...` loop, `b.gd:12` as grep prints it). Codex
   edits a file with an `apply_patch` call whose tool_input is only the patch text (`command`), so for that tool the
@@ -40,6 +39,7 @@ import re
 import sys
 import time
 from pathlib import Path
+from types import ModuleType
 
 PLUGIN = Path(__file__).resolve().parent.parent
 RULES = PLUGIN / "rules"
@@ -121,33 +121,25 @@ def synced(root):
     return MARKER.match(first) is not None
 
 
-def profile_stacks(root, env, session):
-    """The stack names the project's resolved profile gives (hook_profile.py, KIT-087 P2a), or None when it gives
-    none: no resolver, a refused profile, or no stacks."""
+def helper(name: str) -> ModuleType:
+    """Load a bundled helper by its own path, never from the consumer's import path."""
     import importlib.util
-    sys.dont_write_bytecode = True  # no __pycache__ in the plugin folder
-    spec = importlib.util.spec_from_file_location("ai_kit_hook_profile", Path(__file__).resolve().parent /
-                                                  "hook_profile.py")
+    sys.dont_write_bytecode = True
+    spec = importlib.util.spec_from_file_location("ai_kit_" + name, Path(__file__).resolve().parent / f"{name}.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    found = module.view(root, env, session)
-    names = set()
-    for value in ((found or {}).get("stacks") or {}).values():
-        names.update([value] if isinstance(value, str) else value if isinstance(value, list) else [])
-    return names or None
+    return module
+
+
+def profile_stacks(root, env, session):
+    """Stack names for callers inspecting the map; delivery keeps the complete view."""
+    found = helper("hook_profile").view(root, env, session)
+    return set(helper("rule_applicability").stack_folders((found or {}).get("stacks", {}))) or None
 
 
 def selected_rules(profiles):
-    """The rule names the map gives to any of `profiles`, in map order."""
-    names = []
-    for line in PROFILE_MAP.read_text(encoding="utf-8").splitlines():
-        if not line.strip() or line.lstrip().startswith("#"):
-            continue
-        entry, _, receivers = line.partition("|")
-        entry = entry.strip()
-        if entry.startswith("rules/") and entry.endswith(".md") and profiles & set(receivers.split()):
-            names.append(entry[len("rules/"):-len(".md")])
-    return names
+    applicability = helper("rule_applicability")
+    return applicability.selected_rules({".": sorted(profiles)}, applicability.rule_map(PROFILE_MAP))
 
 
 def command_words(command):
@@ -313,18 +305,23 @@ def run(text, env):
         return ""
     session = event.get("session_id") if isinstance(event.get("session_id"), str) else ""
     try:
-        profiles = profile_stacks(root, env, session)
+        profile = helper("hook_profile").view(root, env, session)
+        applicability = helper("rule_applicability")
+        if profile:
+            applicability.validate_rules(profile["rule_paths"], RULES)
     except Exception:  # noqa: BLE001 - no profile, no rule; the hook never blocks
         return ""
-    if not profiles:
+    if not profile or not profile["stacks"]:
         return ""
     root = os.path.realpath(root)
     forms = [match_forms(raw, root, cwd) for raw in raws]
     # rule name -> (globs, the trigger as shown: relative, or as written outside the root; its real path; the body):
     # the body comes from this one read, so nothing is read after the claim
     hits = {}
-    for name in selected_rules(profiles):
+    mapping = applicability.rule_map(PROFILE_MAP)
+    for name in applicability.selected_rules(profile["stacks"], mapping):
         globs, body = read_rule(RULES / f"{name}.md")
+        globs = applicability.effective_globs(name, globs, profile, mapping[name])
         patterns = [glob_regex(glob) for glob in globs]
         for shown, full in forms:
             if any(pattern.match(form) for pattern in patterns for form in shown):

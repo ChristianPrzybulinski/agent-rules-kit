@@ -78,6 +78,7 @@
 - `audit-check-feat-only-scope`
 - `audit-check-version-missing`
 - `audit-clarify-pending-owner`
+- `audit-closure-missing-proof`
 - `audit-concept-negative-pt`
 - `audit-constitution-custom-root`
 - `audit-implement-blocked-dependency`
@@ -85,7 +86,10 @@
 - `audit-implicit-intake-pt`
 - `audit-intake-tiny-tooling`
 - `audit-plan-pending-owner`
+- `audit-proof-pending-evidence`
+- `audit-release-merge-smoke`
 - `audit-review-disclosed-weakened-test`
+- `audit-sdd-review-stale-suite`
 - `audit-single-document-full`
 - `audit-specify-orphan-fix`
 - `audit-spike-unresolved-feat`
@@ -118,6 +122,7 @@
 - `hook_profile.py`
 - `hooks.json`
 - `path_rules.py`
+- `rule_applicability.py`
 - `sync-profiles.txt`
 
 Manifests: `.devin-plugin/plugin.json` (Devin) · `.claude-plugin/plugin.json` (Claude) · `plugin.json` (Codex).

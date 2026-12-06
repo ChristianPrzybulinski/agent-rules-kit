@@ -483,6 +483,51 @@ class SyncProjectCheckTest(unittest.TestCase):
         self.assertEqual(drift.returncode, 1)
         self.assertIn("sync: game/content/AGENTS.md path-rule block missing", drift.stdout)
 
+    def test_custom_spec_root_places_its_block_once_and_removes_the_old_one(self) -> None:
+        (self.repo / "design/spec").mkdir(parents=True)
+        (self.repo / ".ai-kit.yaml").write_text(
+            "stacks: {design: docs}\nspec_root: design/spec\nsdd: {documents: single}\n", encoding="utf-8")
+        result = self.run_sync()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        target = self.repo / "design/spec/AGENTS.md"
+        self.assertTrue(target.is_file(), "the configured spec root needs its rule block")
+        self.assertIn("`design/spec/**/*.md`", target.read_text(encoding="utf-8"))
+        self.assertNotIn("design/design/spec", target.read_text(encoding="utf-8"))
+        self.assertFalse((self.repo / "docs/spec/AGENTS.md").exists())
+        check = self.run_sync("--check")
+        self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
+
+    def test_hook_and_agents_share_scopes_but_incidental_languages_stay_triggered(self) -> None:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("synced_path_rules", PLUGIN / "hooks/path_rules.py")
+        hook = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(hook)
+        for folder in ("client", "server", "design/spec"):
+            (self.repo / folder).mkdir(parents=True)
+        (self.repo / ".ai-kit.yaml").write_text(
+            "stacks: {'.': docs, client: godot, server: java}\nspec_root: design/spec\n"
+            "sdd: {rule_paths: {protocol: [client]}}\n", encoding="utf-8")
+        synced = self.run_sync()
+        self.assertEqual(synced.returncode, 0, synced.stdout + synced.stderr)
+        env = {"AI_KIT_DIR": str(KIT), "CLAUDE_PROJECT_DIR": str(self.repo),
+               "CLAUDE_PLUGIN_DATA": str(self.repo / ".hook-data")}
+        cases = (("client/a.gd", "godot", "client/**/*.gd", "client/AGENTS.md"),
+                 ("server/A.java", "java", "server/**/*.java", "server/AGENTS.md"),
+                 ("client/protocol/a.md", "protocol", "client/**/protocol/**", "client/AGENTS.md"),
+                 ("design/spec/a.md", "spec", "design/spec/**/*.md", "design/spec/AGENTS.md"))
+        for path, name, glob, agents in cases:
+            event = {"cwd": str(self.repo), "session_id": path, "hook_event_name": "PostToolUse",
+                     "tool_name": "Read", "tool_input": {"file_path": path}}
+            out = hook.run(json.dumps(event), env)
+            context = json.loads(out)["hookSpecificOutput"]["additionalContext"]
+            self.assertIn(f"ai-kit path rule `{name}`", context)
+            self.assertIn(f"`{glob}`", context)
+            self.assertIn(f"`{glob}`", self.text(agents))
+        event["session_id"] = "python"
+        event["tool_input"] = {"file_path": "server/check.py"}
+        self.assertIn("ai-kit path rule `python`", hook.run(json.dumps(event), env))
+        self.assertNotIn(rule_bullet("python"), self.text("server/AGENTS.md"))
+
     def test_rule_paths_name_a_kit_rule(self):
         self.spec_md("sdd:\n  rule_paths: {nope: [x]}\n")
         before = self.claude_state()

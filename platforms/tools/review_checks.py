@@ -41,7 +41,8 @@ prints facts the reviewer reads and judges, so no model re-derives them by hand.
       exemption takes precedence. WARN only (exit 0), never a blocking finding; unreadable input exits 2.
   review_checks.py feat-proofs --feat FEAT.md [--rows Tn ...] [--run --allow CMD ... | --gates gates.json] [--cwd DIR]
       Every command in the FEAT task table's Proof cells, run literally (sdd-review § 2); superseded and cancelled
-      rows skipped.
+      rows skipped. Manual/capture clauses are never executed or automatically approved: exit 3 marks
+      pending judgment; record the required approval separately. Missing tables or unknown --rows fail (exit 1).
   review_checks.py dod   --base B --head H [--review REVIEW.md] [--gates gates.json]
       Added lines matching a grep-able DoD line of the project REVIEW.md (`<!-- grep: REGEX -->`, or
       `<!-- grep tests: REGEX -->` for test files only; in a test file a match wholly inside a string literal is
@@ -80,8 +81,8 @@ even when it exits 0 (a Godot `-s` run that cannot load its script exits 0). STA
 FILE (JSON, same shape) extends them.
 
 Exit 0 when nothing was found (red: OK or EXEMPT), 1 on a finding (FAIL, NONE, a stale or failed proof, a line not
-run), 3 when red only flags what the reviewer must judge, 2 on a usage error or a red run where no test ran. Scope,
-proof-block and allowlist rules are pr_gates.py's, imported so the CI gate and this tool agree.
+run), 3 when red flags judgment or feat-proofs has pending manual/evidence approval, 2 on a usage error or a red run
+where no test ran. Scope, proof-block and allowlist rules are pr_gates.py's, imported so the CI gate and this tool agree.
 """
 from __future__ import annotations
 
@@ -104,11 +105,14 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "ci" / "validations"))
 try:
     import pr_gates  # noqa: E402
+    from check_spec import task_sections  # noqa: E402
+    from proof_clauses import parse_clause, split_clauses  # noqa: E402
+    from spec_records import RecordPath  # noqa: E402
 except ImportError as _import_error:  # a copy without its sibling module: no verdict, exit 2 (1 is the finding code)
     if __name__ != "__main__":
         raise
-    print(f"review_checks: cannot import pr_gates ({_import_error}): run the kit's copy, which keeps "
-          "platforms/ci/validations/pr_gates.py beside it", file=sys.stderr)
+    print(f"review_checks: cannot import review dependencies ({_import_error}): run the complete kit copy, "
+          "including platforms/ci/validations", file=sys.stderr)
     sys.exit(2)
 
 TEST_GLOBS = ("**/test_*.py", "**/*_test.py", "**/tests/**", "**/test/**", "**/*Test.java", "**/*Tests.java",
@@ -901,18 +905,18 @@ def named_paths(command: str) -> list[str]:
     return found
 
 
-def check_line(label: str, line: str, out: Findings, args, stacks: dict, allow: list[str]) -> None:
-    """Lint one proof line, check the paths it names, and re-run it when --run asks."""
+def check_line(label: str, line: str, out: Findings, args, stacks: dict, allow: list[str]) -> bool:
+    """Lint and optionally run one proof line; return whether its process was started."""
     for rules in stacks_for(line, stacks):
         for pattern, message in rules.get("lint", []):
             if re.search(pattern, line):
                 out.add(f"{label}lint: {message}: {line}")
     if not args.run:
-        return
+        return False
     ok, why = pr_gates.command_allowed(line, allow)
     if not ok:
         out.add(f"{label}not run ({why}): {line}")
-        return
+        return False
     cwd, missing, unusable = Path(args.cwd), [], []
     for p in named_paths(line):
         try:
@@ -924,10 +928,10 @@ def check_line(label: str, line: str, out: Findings, args, stacks: dict, allow: 
             missing.append(p)
     if unusable:
         out.add(f"{label}{', '.join(unusable)}: the file system cannot check this path, not run: {line}")
-        return
+        return False
     if missing:
         out.add(f"{label}{', '.join(missing)} does not exist: a stale proof (moved or renamed?), not run: {line}")
-        return
+        return False
     code, text = run_group(["bash", "-c", line], cwd, args.timeout)
     print(f"{out.check}: {label}{line} → exit {code}")
     hits = [p for rules in stacks_for(line, stacks) for p in rules.get("fail_output", []) if re.search(p, text)]
@@ -935,6 +939,8 @@ def check_line(label: str, line: str, out: Findings, args, stacks: dict, allow: 
         out.add(f"{label}{line} → exit {code}:\n{excerpt(text)}")
     elif hits:
         out.add(f"{label}{line} → exit 0 but its output matches {hits[0]!r}:\n{excerpt(text)}")
+
+    return True
 
 
 def allowlist(args) -> list[str]:
@@ -1007,33 +1013,58 @@ def whys(args: argparse.Namespace) -> int:
 
 
 def feat_rows(path: Path) -> list[tuple[str, str, str]]:
-    """(row id, state, Proof cell) for each row of the FEAT's task table."""
-    rows, proof_at, state_at = [], None, None
-    for line in diff_lines(path.read_text(encoding="utf-8")):  # only "\n" ends a row: FF, NEL, U+2028 stay inside
-        cells = [c.strip() for c in pr_gates.re.split(r"(?<!\\)\|", line.strip())[1:-1]]
-        if line.startswith("| ID |"):
-            proof_at = next((i for i, c in enumerate(cells) if c.startswith("Proof")), None)
-            state_at = next((i for i, c in enumerate(cells) if c in ("Status", "State")), None)
-        elif proof_at is not None and cells and re.fullmatch(r"T\d+", cells[0]) and len(cells) > proof_at:
-            rows.append((cells[0], cells[state_at] if state_at is not None and len(cells) > state_at else "",
-                         cells[proof_at].replace("\\|", "|")))
+    """Read canonical FEAT task tables, including versions, excluding embedded records."""
+    rows = []
+    for _, _, body in task_sections(RecordPath(path).read_text(encoding="utf-8")):
+        proof_at, state_at = None, None
+        for line in diff_lines(body):
+            cells = [cell.strip() for cell in re.split(r"(?<!\\)\|", line.strip())[1:-1]]
+            if cells and cells[0] == "ID":
+                proof_at = next((i for i, cell in enumerate(cells) if cell.startswith("Proof")), None)
+                state_at = next((i for i, cell in enumerate(cells) if cell in ("Status", "State")), None)
+            elif proof_at is not None and cells and re.fullmatch(r"T\d+", cells[0]) and len(cells) > proof_at:
+                rows.append((cells[0], cells[state_at] if state_at is not None and len(cells) > state_at else "",
+                             cells[proof_at].replace("\\|", "|")))
     return rows
 
 
-def feat_proofs(args) -> int:
+def feat_proofs(args: argparse.Namespace) -> int:
     out, stacks = Findings("feat-proofs"), load_stacks(args)
-    rows = [r for r in feat_rows(Path(args.feat)) if not args.rows or r[0] in args.rows]
+    rows = feat_rows(Path(args.feat))
+    if not rows:
+        out.add("no task rows with a Proof column: cannot verify an empty selection")
+    unknown = sorted(set(args.rows or []) - {row[0] for row in rows})
+    if unknown:
+        out.add("unknown task rows: " + ", ".join(unknown))
+    if out.items:
+        return out.close("")
+    rows = [row for row in rows if not args.rows or row[0] in args.rows]
+    pending = skipped = commands = 0
     for tid, state, cell in rows:
         if state in ("superseded", "cancelled"):
+            skipped += 1
             print(f"feat-proofs: {tid}: {state}, skipped")
             continue
-        commands = re.findall(r"`([^`]+)`", cell)
-        if not commands:
-            print(f"feat-proofs: {tid}: not run (no command in the Proof cell): {cell}")
-            continue
-        for command in commands:
-            check_line(f"{tid}: ", command, out, args, stacks, allowlist(args))
-    return out.close(f"{len(rows)} rows, every proof {'re-run' if args.run else 'linted'}")
+        clauses = split_clauses(cell)
+        if not clauses:
+            out.add(f"{tid}: empty Proof cell")
+        for text in clauses:
+            clause = parse_clause(text)
+            if clause.kind == "invalid":
+                out.add(f"{tid}: {clause.error}: {text}")
+            elif clause.kind in ("manual", "evidence"):
+                pending += 1
+                print(f"feat-proofs: {tid}: PENDING {clause.kind} approval (not run): {text}")
+            else:
+                for command in clause.commands:
+                    ran = check_line(f"{tid}: ", command, out, args, stacks, allowlist(args))
+                    commands += int(ran or not args.run)
+    summary = (f"{len(rows)} rows, {commands} commands {'run' if args.run else 'linted (not run)'}, "
+               f"{skipped} skipped, {pending} pending")
+    if pending and not out.items:
+        print(f"feat-proofs: PENDING — {summary}; record the required manual/evidence approval separately")
+        return 3
+    return out.close(summary)
 
 
 # --------------------------------------------------------------------------- dod
@@ -1180,7 +1211,10 @@ def main(argv=None) -> int:
         p = sub.add_parser(name)
         p.add_argument(first, required=True, help=help_text)
         if name == "feat-proofs":
-            p.add_argument("--rows", nargs="+", help="only these task rows (Tn)")
+            p.epilog = ("Exit 0: executable checks passed (or lint only); 1: invalid/missing/failed proof; "
+                        "2: usage error; 3: manual/evidence approval pending. Capture IDs never execute; "
+                        "record the required approval separately.")
+            p.add_argument("--rows", nargs="+", help="only these task rows (Tn); unknown IDs fail")
         p.add_argument("--run", action="store_true", help="re-run each allowlisted proof line in --cwd")
         p.add_argument("--allow", action="append", help="allowlisted program (repeatable)")
         p.add_argument("--gates", help="pr_gates.py config: proof_allowlist (inside the repository: read from --base)")
