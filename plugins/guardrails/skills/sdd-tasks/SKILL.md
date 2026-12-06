@@ -15,7 +15,7 @@ allowed-tools:
 
 `sdd.documents: single`: `../sdd-constitution/references/single-document.md` overrides.
 
-Land FEAT rows in a spec PR; after table approval or merge, create/reuse its issue. With `tracker: github`, each FEAT has one issue across rows, waves, bundles and versions. Process: `../sdd-constitution/references/sdd-process.md`. Resolve the project profile first (`../session/references/project-profile.md`) and read `spec_root` and the `sdd` parameters `task_minutes`, `max_chain`, `max_feat_tasks`, `row_check`, `tracker`, `cut_command`, `bundle`, `protected_paths`, `journeys` (`../sdd-constitution/references/sdd-parameters.md`), `passes`, `task_cut` and `decision_folding`. The cut mutates GitHub or repository state: only on user invocation; never print tokens. With `sdd.task_table: false` (the `tooling` preset, set with `sdd.flow: feat-only`; KIT-100) this step does not run: the FEAT is the item, one issue and one PR, and its status follows that PR (`TRACE sync-status`); say so and stop.
+Resolve the project profile first (`../session/references/project-profile.md`): `spec_root` and `sdd`, before NEEDs or rows; parameters: `../sdd-constitution/references/sdd-parameters.md`. With `task_table: false`, stop: the FEAT is one issue/PR, status from `TRACE sync-status`. Otherwise land rows in a spec PR; after table approval or merge, create/reuse the canonical issue across rows, waves, bundles and versions. Process: `../sdd-constitution/references/sdd-process.md`. The cut mutates GitHub or repository state: only on user invocation; never print tokens.
 
 ## 1. Gate
 
@@ -70,9 +70,9 @@ Read the FEAT and its linked issue (or TASK file) as a fresh session would: if i
 
 ## 7. Fix (`sdd-tasks FEAT-nnn fix NEED-nnn`)
 
-For a `fix` NEED that `sdd-specify` routed and whose code change has no row. The FEAT is the one `sdd-specify` § 1 names (the owner of the cited artifact's behavior, or the one whose rows' Files hold the code); never a new FEAT. §§ 2 and 3 size and check the one row.
+For a routed fix whose code change has no row, use `sdd-intake` § 4's ownership and status route first. No owning FEAT, a delivered FEAT or an unplanned block goes to `sdd-plan` § 1 before this row; do not invent a bucket FEAT. §§ 2 and 3 size and check the row. Where the profile keeps no NEED, cite the finding and violated rule instead of a NEED in this section.
 
-- Gate: the NEED is `routed` (or `triaged` with its fix route confirmed); the FEAT may have any status, `planned` is not required.
+- Gate: the NEED is `routed` (or `triaged` with its fix route confirmed), or the no-NEED finding has its route recorded; the FEAT/block meets the readiness that the canonical route requires. Row approval, checks and cut gates still apply.
 - Write one row and one CA, the NEED in the origin of both: the Task cell names the outcome, the violated artifact's path (or, for a defect no artifact states, the evidence) and `NEED-nnn`; the CA's Given names the same NEED, and its `Proves` is the REQ the fix restores (`—` for a defect no artifact states, `sdd-plan` § 1); the row `Covers` it. In a FEAT with `## Versions` they go in the open block.
 - A delivered FEAT takes them in its next version block (`sdd-plan` § 1 opens it) as an exception: its History line names the NEED, the row and why, and its frontmatter `status` takes the new block's status by hand (`check_spec.py` fails a FEAT whose status differs from its last block's, and `sync-status` leaves a FEAT at `delivered`, `validated` or `cancelled` as it is, `STATUS_FROZEN`; only a `validated` one with an open row moves, to `in-progress`). A `validated` FEAT first goes back to `in-progress` (`sdd-intake` § 4), since § 1 lets `resync` run only on `planned` or `in-progress`.
 - Run the row check (§ 3) until it exits 0, add the FEAT History line, and name the row in the NEED's `routed` History line. Then the spec PR lands and § 5 maps the row.

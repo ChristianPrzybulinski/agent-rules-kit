@@ -28,7 +28,7 @@
     "plugins/guardrails/skills/review/references/coordination.md": 3600,
     "plugins/guardrails/skills/review/references/delivery-steps.md": 9600,
     "plugins/guardrails/skills/review/references/pr-gates.md": 2700,
-    "plugins/guardrails/skills/sdd-check/SKILL.md": 16200,
+    "plugins/guardrails/skills/sdd-check/SKILL.md": 8300,
     "plugins/guardrails/skills/sdd-check/references/check-list.md": 2200,
     "plugins/guardrails/skills/sdd-check/references/duplicates.md": 4400,
     "plugins/guardrails/skills/sdd-check/references/pre-existing.md": 3300,
@@ -108,7 +108,11 @@
     "plugins/guardrails/skills/session/references/start.md": 2500,
     "plugins/guardrails/skills/session/references/two-humans.md": 1800,
     "plugins/guardrails/skills/sdd-constitution/references/embedded-records.md": 4700,
-    "plugins/guardrails/skills/sdd-constitution/references/single-document.md": 8300
+    "plugins/guardrails/skills/sdd-constitution/references/single-document.md": 8300,
+    "plugins/guardrails/skills/sdd-check/references/consistency.md": 3000,
+    "plugins/guardrails/skills/sdd-check/references/version-checks.md": 1900,
+    "plugins/guardrails/skills/sdd-check/references/catalog-checks.md": 2600,
+    "plugins/guardrails/skills/sdd-check/references/workflow-checks.md": 2700
   },
   "workflows": {
     "session-start": {
@@ -161,6 +165,27 @@
         "plugins/guardrails/skills/sdd-implement/references/test-gates.md"
       ],
       "max_chars": 38400
+    },
+    "sdd-check-core": {
+      "paths": [
+        "plugins/guardrails/skills/sdd-check/SKILL.md",
+        "plugins/guardrails/skills/sdd-check/references/consistency.md",
+        "plugins/guardrails/skills/sdd-check/references/check-list.md"
+      ],
+      "max_chars": 13500
+    },
+    "sdd-check-all-details": {
+      "paths": [
+        "plugins/guardrails/skills/sdd-check/SKILL.md",
+        "plugins/guardrails/skills/sdd-check/references/consistency.md",
+        "plugins/guardrails/skills/sdd-check/references/check-list.md",
+        "plugins/guardrails/skills/sdd-check/references/version-checks.md",
+        "plugins/guardrails/skills/sdd-check/references/catalog-checks.md",
+        "plugins/guardrails/skills/sdd-check/references/workflow-checks.md",
+        "plugins/guardrails/skills/sdd-check/references/duplicates.md",
+        "plugins/guardrails/skills/sdd-check/references/pre-existing.md"
+      ],
+      "max_chars": 28000
     }
   }
 }

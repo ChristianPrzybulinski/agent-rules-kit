@@ -17,9 +17,9 @@ allowed-tools:
 
 `sdd.documents: single`: `../sdd-constitution/references/single-document.md` overrides.
 
-Decide (`proposed` → `triaged`, or closed), then describe (`triaged` → `specified`). It never writes a REQ, FEAT, decision, debt or task row. Process: `../sdd-constitution/references/sdd-process.md`. Template: `../../templates/spec-need.md`. A request with no NEED goes to `sdd-intake` first.
+Decide (`proposed` → `triaged`, or closed), then describe (`triaged` → `specified`). It never writes a REQ, FEAT, decision, debt or task row. Process: `../sdd-constitution/references/sdd-process.md`. Template: `../../templates/spec-need.md`. An unrecorded request enters through `sdd-intake`'s profile dispatch.
 
-Resolve the project profile first (`../session/references/project-profile.md`): `spec_root` (`docs/spec` paths) and `sdd`. With `sdd.needs: false` (`../sdd-constitution/references/sdd-parameters.md`) there is no NEED file: decide and describe in the conversation with the same rules, and `sdd-plan` writes the outcome (the Request quote, the Triage block with `Confirmed by`, the desired outcome, the Situations, scope and constraints) into the FEAT's Problem section; a `fix` or `content` request goes straight to its route, and a refused one ends in the conversation.
+Resolve the project profile first (`../session/references/project-profile.md`): `spec_root` (`docs/spec` paths) and `sdd`. `feat-only` skips this full-flow triage: hand the request to `sdd-plan`'s `record_when` gate before asking for Triage or Situations. With `full` and `sdd.needs: false` there is no NEED file: decide and describe in the conversation with the same rules, and `sdd-plan` writes the outcome (the Request quote, the Triage block with `Confirmed by`, the desired outcome, the Situations, scope and constraints) into the FEAT's Problem section; a `fix` or `content` request goes straight to its route, and a refused one ends in the conversation.
 
 ## 1. Decide (after intake, now or later; a recorded NEED may wait)
 
@@ -27,7 +27,7 @@ Read `docs/spec/spec.md` and only the REQs, journeys, processes and FEATs the NE
 
 | Type | Rule | Route |
 |---|---|---|
-| fix | a REQ, journey, process or decision already states the right behavior and the code does not (a process states it in its steps, state exits and branches) | `routed`: a fix that changes code gets one row, written by `sdd-tasks FEAT-nnn fix NEED-nnn`, in the FEAT that already owns the cited artifact's behavior (its process steps or REQs) or, for a defect no artifact states, whose rows' Files hold the code (`sdd-intake` § 4), citing that artifact or the evidence, and the NEED; never a new FEAT (`sdd-plan` § 2 forbids a bucket FEAT). A fix that changes only the record needs no row |
+| fix | a REQ, journey, process or decision already states the right behavior and the code does not (a process states it in its steps, state exits and branches) | `routed`: use `sdd-intake` § 4's canonical ownership and status route, retaining this NEED as provenance: an owning FEAT's fix row, its next version when delivered, or `sdd-plan` § 1 for a new FEAT when none owns the code. `sdd-tasks` § 7 writes the row after that route; a record-only fix needs no row |
 | content | only data changes, no rule | `routed`: the project's data-change flow |
 | decision | a choice with nothing to deliver | `refine` to a decision record only |
 | improvement | changes behavior an existing REQ, journey or process describes | `refine`: the REQ, journey or process changes |
