@@ -139,19 +139,52 @@ def report(blocking, held=()):
 
 YAML_TRUE = {"true", "True", "TRUE", "yes", "Yes", "YES", "on", "On", "ON"}
 YAML_FALSE = {"false", "False", "FALSE", "no", "No", "NO", "off", "Off", "OFF"}
-MINI_KEY = re.compile(r"""^("[^"]*"|'[^']*'|[^\s"'#\-\[\]{},][^:]*?):(?:\s+(.*))?$""")
+MINI_KEY = re.compile(r"""^("(?:[^"\\]|\\.)*"|'(?:[^']|'')*'|[^\s"'#\-\[\]{},][^:]*?):(?:\s+(.*))?$""")
+YAML_ESCAPES = {"0": "\0", "a": "\a", "b": "\b", "t": "\t", "n": "\n", "v": "\v", "f": "\f",
+                "r": "\r", "e": "\x1b", " ": " ", "\t": "\t", '"': '"', "/": "/", "\\": "\\",
+                "N": "\x85", "_": "\xa0", "L": "\u2028", "P": "\u2029"}
 
 
-def mini_scalar(text):
-    """A plain or quoted scalar: quoted text, null/~, YAML booleans, integers, else the text itself. Quoted text loses
-    only its own pair of quotes, so 'a "b"' keeps the inner quotes, and a single-quoted '' reads as one ' (as in
-    pyyaml); an unclosed quote is outside the format."""
+def quoted_scalar(text: str, start: int = 0) -> tuple[str, int]:
+    """Decode one single-line YAML quoted scalar; return its value and the first index after it."""
+    quote, index, chars = text[start], start + 1, []
+    while index < len(text):
+        char = text[index]
+        index += 1
+        if char == quote:
+            if quote == "'" and text[index:index + 1] == "'":
+                chars.append("'")
+                index += 1
+                continue
+            return "".join(chars), index
+        if char == "\\" and quote == '"':
+            if index >= len(text):
+                raise ValueError("unfinished quoted escape")
+            escape = text[index]
+            index += 1
+            if escape in YAML_ESCAPES:
+                char = YAML_ESCAPES[escape]
+            elif escape in "xuU":
+                width = {"x": 2, "u": 4, "U": 8}[escape]
+                digits = text[index:index + width]
+                if len(digits) != width or not re.fullmatch(r"[0-9A-Fa-f]+", digits):
+                    raise ValueError("invalid hexadecimal quoted escape")
+                char = chr(int(digits, 16))
+                index += width
+            else:
+                raise ValueError(f"unknown quoted escape: {escape!r}")
+        chars.append(char)
+    raise ValueError("unclosed quote")
+
+
+def mini_scalar(text: str) -> object:
+    """A plain scalar or a single-line quoted string with YAML escapes; invalid quoted input raises ValueError."""
     text = text.strip()
     if text[:1] in ("'", '"'):
-        if len(text) < 2 or text[-1] != text[0]:
-            raise ValueError(f"unclosed quote: {text!r}")
-        inner = text[1:-1]
-        return inner.replace("''", "'") if text[0] == "'" else inner
+        value, end = quoted_scalar(text)
+        if text[end:].strip():
+            raise ValueError("text after a quoted scalar")
+        return value
     if text in ("null", "Null", "NULL", "~"):
         return None
     if text in YAML_TRUE:
@@ -197,13 +230,10 @@ def _skip_spaces(text, i):
     return i
 
 
-def _flow_scalar(text, i, stops, convert=True):
+def _flow_scalar(text: str, i: int, stops: str, convert: bool = True) -> tuple[object, int]:
     i = _skip_spaces(text, i)
     if i < len(text) and text[i] in ("'", '"'):
-        end = text.find(text[i], i + 1)
-        if end < 0:
-            raise ValueError("unclosed quote")
-        return text[i + 1:end], end + 1
+        return quoted_scalar(text, i)
     start = i
     while i < len(text) and text[i] not in stops:
         i += 1
@@ -269,7 +299,7 @@ def _mini_map(lines, pos, indent):
             raise ValueError(f"line outside the format: {line!r}")
         key, val = m.group(1), strip_comment((m.group(2) or "").strip())
         if key[:1] in ("'", '"'):
-            key = key[1:-1]
+            key = mini_scalar(key)
         pos += 1
         nxt = lines[pos] if pos < len(lines) else None
         if val:

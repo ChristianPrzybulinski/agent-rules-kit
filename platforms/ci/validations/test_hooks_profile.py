@@ -300,6 +300,11 @@ class PathRulesProfileTest(unittest.TestCase):
         (self.project / ".ai-kit.yaml").write_text("stacks: {'.': docs, client: godot}\n", encoding="utf-8")
         self.assertIn("godot", self.given("s2"))
 
+    def test_escaped_yaml_scalars_still_deliver_rules(self) -> None:
+        (self.project / ".ai-kit.yaml").write_text(
+            'spec_root: "docs\\u002fspec"\nstacks: {"cl\\u0069ent": "go\\u0064ot"}\n', encoding="utf-8")
+        self.assertIn("godot", self.given("escaped"))
+
     def test_a_refused_profile_gives_no_rule(self):
         (self.project / ".ai-kit.yaml").write_text("stacks: {client: unity}\n", encoding="utf-8")
         self.assertEqual(self.given("s3"), [])

@@ -924,6 +924,38 @@ class MiniYamlTest(unittest.TestCase):
             self.skipTest("pyyaml missing: only the structural side ran")
         self.assertEqual(yaml.safe_load(self.TEXT), self.WANT)
 
+    def test_quoted_scalar_escapes_match_yaml_in_block_and_flow_values(self) -> None:
+        loader = importlib.util.spec_from_file_location("check_spec_escapes", CHECK_SPEC)
+        module = importlib.util.module_from_spec(loader)
+        loader.loader.exec_module(module)
+        cases = [
+            (r'"docs\u002fspec"', "docs/spec"),
+            (r'"a\"b\\c"', 'a"b\\c'),
+            (r'"\x41\u0042\U0001f600"', "AB😀"),
+            (r'"\0\a\b\t\n\v\f\r\e\ \/\N\_\L\P"', "\0\a\b\t\n\v\f\r\x1b /\x85\xa0\u2028\u2029"),
+            ("'it''s'", "it's"),
+        ]
+        for scalar, expected in cases:
+            for text, want in [(f"key: {scalar}\n", {"key": expected}),
+                               (f"key: [{scalar}]\n", {"key": [expected]}),
+                               (f"key: {{value: {scalar}}}\n", {"key": {"value": expected}})]:
+                with self.subTest(text=text):
+                    self.assertEqual(module.mini_yaml(text), want)
+                    if module.FULL:
+                        self.assertEqual(module.load_yaml(text), want)
+        self.assertEqual(module.mini_yaml(r'"cl\u0069ent": "go\u0064ot"'), {"client": "godot"})
+        self.assertEqual(module.mini_yaml(r'key: {"cl\u0069ent": godot}'), {"key": {"client": "godot"}})
+
+    def test_invalid_quoted_escapes_are_rejected(self) -> None:
+        loader = importlib.util.spec_from_file_location("check_spec_invalid_escapes", CHECK_SPEC)
+        module = importlib.util.module_from_spec(loader)
+        loader.loader.exec_module(module)
+        for scalar in (r'"\q"', r'"\u12"', r'"\xGG"', r'"\U00110000"', r'"a"tail', r'"unfinished\"'):
+            with self.subTest(scalar=scalar):
+                with self.assertRaises(ValueError):
+                    module.mini_yaml(f"key: {scalar}\n")
+
+
 
 SDD_FULL = """sdd:
   needs: false
