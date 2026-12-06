@@ -4,7 +4,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
-## [18.6.0] - 2026-12-05
+## [18.6.0] - 2026-12-06
 
 ### Changed
 - KIT-118 amendment: route by the resolved SDD profile before creating artifacts, consolidate fix ownership, distinguish pending drafts from approved readiness, and conditionally load sdd-check details. Preserve all C1–C26 checks, required-validator failure handling and existing instruction caps; add native behavioral regression probes.
