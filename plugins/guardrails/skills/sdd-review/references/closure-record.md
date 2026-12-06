@@ -5,7 +5,7 @@ kind: detail
 
 # Closure record
 
-`sdd-review` writes it into the FEAT under `## Closure`, or, in a FEAT with `## Versions`, under the open block's `#### Closure` (the `spec-feature.md` template carries the heading), then runs `spec_trace.py validate`, which refuses a closure without the outcome line or without a measured Result in a table headed `Check | Command or measurement | Result` (case-insensitive, spaces trimmed). A Result starting with `not run` blocks `validated`; it stays legal with `delivered` or `returned:`.
+Write the FEAT's `## Closure`, or the open version's `#### Closure`. `validate` requires an outcome and a measured Result in `Check | Command or measurement | Result` (header case/spaces ignored). Storage and acceptance differ: `returned:` records may be stored but never advance status. Both targets reject missing execution, placeholders and planned Results. Manual validation accepts `validated`; merge delivery also accepts `delivered`.
 
 ## Shape
 
@@ -16,7 +16,7 @@ Main: 1a2b3c4 · 2026-11-20 · reviewer provider=claude tier=opus session=<id> �
 
 | Check | Command or measurement | Result |
 |---|---|---|
-| Task proofs | `review_checks.py feat-proofs --feat … --run` | 9 pass; T1 stale (`content-projection/` merged into `content-publish/`, #4036), re-pointed, pass |
+| Task proofs | `review_checks.py feat-proofs --feat … --run` | 9 command proofs passed; stale paths corrected and rerun |
 | Lint | `spec_trace.py lint docs/spec FEAT-109` | 8 stale items fixed (Not verified, Audit Pending, 3 `[PROPOSAL]` → folded into Scope, …) |
 | Trace | same lint | REQ-F-997: `HaircutRefundMigrationIT` linked in J-12 S4 |
 | Enablers | `spec_trace.py enablers docs/spec --feat FEAT-109`, `spec_trace.py check docs/spec` | `enablers: OK (3 enablers, 7 contracts)`; check OK |
@@ -30,8 +30,8 @@ Retro: blocked rows 1 (T5, spec gap) · review rounds 9 over 6 PRs, max 3 on T4 
 ```
 
 - The Enablers row exists only with `docs/spec/enablers/`; the `traceability.md` that `generate` rewrites after `validate` is each ENB's History and lands in the same commit.
-- One row per check; a check that could not run is `not run: <why>` and blocks `validated`. Missing-test rows do not.
-- The outcome is `validated`, `delivered (release: merge)` or `returned: <the rows, spec PRs, owner questions, clarify, NEED or DEBT it filed>`. A returned closure is rewritten on the next run, never appended below the old one.
+- One row per check; `not run: <why>` blocks either status transition. A pending manual/evidence item needs its required approval recorded with who, commit and result; never call it executed. Missing-test follow-ups remain nonblocking.
+- The outcome is `validated`, `delivered (release: merge)` or `returned: <the rows, spec PRs, owner questions, clarify, NEED or DEBT it filed>`. Rewrite a returned closure on the next run; never append another.
 - Results are measured, with the command; targets and estimates are labeled `planned:` and never fill the Result column.
 
 ## Retro numbers

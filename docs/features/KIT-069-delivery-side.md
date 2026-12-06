@@ -241,3 +241,15 @@ against `0855809`'s tool and pass after. Results are in the PR body.
   `test_maven_verify_narrowed_by_it_test_is_not_linted`.
 - 2026-11-22 amend (#435): validate requires the closure's outcome line and one check row with a measured Result; a placeholder closure (Stratics FEAT-147) no longer passes the start gate.
 - 2026-11-22 amend (#453): closure validation splits pipes outside backtick spans, counts only rows under the Shape check-table header, and refuses any `not run` Result with `outcome validated`; delivered and returned closures still allow it.
+
+## Amendment — closure acceptance and typed proofs (2026-12-05)
+
+[FACT] Issue #487 and the approved SDD audit reproduced a transition accepting an incompatible or returned closure, missing measured results, and proof selection reporting success without executable rows. Regression tests in `test_spec_trace_closure.py` and `test_feat_proofs.py` fail on the prior implementation.
+
+[DECISION] Bind closure acceptance to the requested status before mutating FEAT or NEED records. Manual releases require one validated outcome; merge releases accept validated or delivered. Every check result must be measured. Keep returned records valid as stored history, never as acceptance. Preserve version and single-document behavior.
+
+[DECISION] Share the Proof grammar between row validation and execution. Empty or unknown selections fail; capture IDs never execute; explicit manual/evidence clauses return pending (exit 3), with approval through the existing owner/reviewer route. Cancelled/superseded rows report skipped. Existing command allowlists, path checks and stack failure patterns remain.
+
+[DECISION] Closure and release reuse the recorded-results contract in `review/references/delivery-steps.md`: files, dependencies, configuration, environment and assumptions must still match. A FEAT file list alone is insufficient.
+
+[FACT] Targeted validation: 99 closure/version/single-document tests passed; 161 review-check tests and 129 row-check tests passed. Native behavioral probes and pushed-head checks are recorded with the implementation PR; these counts do not establish approval of arbitrary manual evidence.

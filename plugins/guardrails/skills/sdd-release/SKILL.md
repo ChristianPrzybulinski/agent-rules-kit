@@ -26,7 +26,7 @@ Under `release: merge` (the default `sdd:` value) `sdd-review` already moved eac
 - Resolve the project profile first (`../session/references/project-profile.md`): `spec_root` (`docs/spec` paths), `sdd` (`flow`, `release`, `acceptance`), `changelog`, `release` and `ci`.
 - With `sdd.flow: feat-only`, stop this full-flow procedure here: follow the project's release runbook and skill `git` § 9. Select merged PRs/FEATs and their Unreleased entries, verify the release checks and required smoke/acceptance for that project, then use its release PR/tag process. `TRACE sync-status` already derives FEAT delivery from merge, even with manual version releases; do not require `validated`, run `TRACE deliver`, invent NEEDs/journeys/flags, or change status by hand. All external-effect approvals and rollback requirements still apply.
 - List the candidates: `grep -l '^status: validated' docs/spec/features/*.md`. Group the ones the owner releases together; a FEAT behind a flag goes with its flag plan (§ 5).
-- A FEAT whose `## Closure` is older than a later merge into the files it covers gets `sdd-review` again before it joins.
+- Recheck closure via `sdd-review` unless reuse passes `../review/references/delivery-steps.md` § Recorded results.
 
 ## 2. Write the changelog and version
 

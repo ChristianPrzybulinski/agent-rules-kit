@@ -73,6 +73,10 @@
 
 ## `evals/`
 
+- `audit-closure-missing-proof`
+- `audit-proof-pending-evidence`
+- `audit-release-merge-smoke`
+- `audit-sdd-review-stale-suite`
 - `code-rule-one-decision-one-place`
 - `git-squash-body`
 - `git-trigger-commit-this`
