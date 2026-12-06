@@ -8,10 +8,7 @@ triggers:
 subagent: true
 context: fork
 background: false
-allowed-tools:
-  - read
-  - glob
-  - grep
+allowed-tools: [Read, Glob, Grep]
 ---
 
 # SDD tool — Check

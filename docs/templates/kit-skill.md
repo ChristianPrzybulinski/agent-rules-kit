@@ -10,11 +10,7 @@ triggers:
 # agent: guardrails:researcher   # <plugin>:<profile>; a bare name runs as general-purpose (KIT-114)
 # context: fork                  # required with subagent or agent
 # background: false              # required with subagent or agent
-allowed-tools:
-  - read
-  - grep
-  - glob
-  - exec
+allowed-tools: [Read, Grep, Glob, Bash, exec]
 ---
 
 # [Name]

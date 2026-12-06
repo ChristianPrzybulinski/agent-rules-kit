@@ -5,10 +5,7 @@ argument-hint: "FEAT-nnn [cut | resync | fix NEED-nnn]"
 triggers:
   - user
 disable-model-invocation: true
-allowed-tools:
-  - read
-  - edit
-  - exec
+allowed-tools: [Read, Edit, Bash, exec]
 ---
 
 # SDD 5 — Tasks

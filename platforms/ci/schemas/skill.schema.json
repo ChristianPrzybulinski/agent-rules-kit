@@ -61,10 +61,11 @@
         "anyOf": [
           {
             "enum": [
-              "read",
-              "edit",
-              "grep",
-              "glob",
+              "Read",
+              "Edit",
+              "Grep",
+              "Glob",
+              "Bash",
               "exec"
             ]
           },
@@ -73,7 +74,8 @@
             "pattern": "^mcp__"
           }
         ]
-      }
+      },
+      "description": "Client-specific preapproval, not a universal allowlist. Claude names are case-sensitive; Bash pairs with the Devin exec alias. Codex does not enforce this field."
     }
   }
 }

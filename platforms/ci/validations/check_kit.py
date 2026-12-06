@@ -1106,6 +1106,16 @@ for name, plugin_dir in plugins.items():
         vendored = (skill_dir / "VENDOR.md").exists()
         if not vendored:
             validate_schema(skill_file, data, "skill.schema.json")
+            tools = data.get("allowed-tools", [])
+            tool_schema = load_schema("skill.schema.json")["properties"]["allowed-tools"]
+            supported = tool_schema["items"]["anyOf"][0]["enum"]
+            if not isinstance(tools, list) or any(
+                not isinstance(tool, str) or (tool not in supported and not tool.startswith("mcp__"))
+                for tool in tools
+            ):
+                fail(rel(skill_file), "allowed-tools contains unsupported names; use canonical Claude tool names")
+            elif ("Bash" in tools) != ("exec" in tools):
+                fail(rel(skill_file), "allowed-tools must pair Bash with exec (client-specific shell names)")
         if "subagent" in data and "agent" in data:
             fail(rel(skill_file), "skill may not set both 'subagent' and 'agent'")
         agent = data.get("agent")

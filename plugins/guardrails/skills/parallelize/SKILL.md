@@ -5,11 +5,7 @@ argument-hint: "[step list | empty]"
 triggers:
   - user
   - model
-allowed-tools:
-  - read
-  - grep
-  - glob
-  - exec
+allowed-tools: [Read, Grep, Glob, Bash, exec]
 ---
 
 # Parallelize
