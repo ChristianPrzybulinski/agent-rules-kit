@@ -661,6 +661,19 @@ class CommandLine(Project):
         self.assertEqual(views[0], views[1])
         self.assertEqual(views[0]["review"]["rounds"], 2)
 
+    def test_escaped_profile_scalars_resolve_equally(self) -> None:
+        self.write(".ai-kit.yaml", 'spec_root: "docs\\u002fspec"\nstacks: {"cl\\u0069ent": godot}\n'
+                   'sdd: {cut_command: "python3 -c \\"print(1)\\""}\n')
+        views = []
+        for flags in ((), ("-S",)):
+            result = self.run_tool("resolve", "--json", str(self.root), flags=flags)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            views.append(json.loads(result.stdout))
+        self.assertEqual(views[0], views[1])
+        self.assertEqual(views[0]["spec_root"], "docs/spec")
+        self.assertEqual(views[0]["stacks"], {"client": "godot"})
+        self.assertEqual(views[0]["sdd"]["cut_command"], 'python3 -c "print(1)"')
+
     def test_kind_presets_resolve_alike_with_and_without_pyyaml(self):
         for kind, extra in (("game", ""), ("tooling", "sdd:\n  flow: full\n")):
             with self.subTest(kind=kind):

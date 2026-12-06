@@ -30,6 +30,10 @@ profile holds only parameters the kit reads; another tool's settings (a review l
 
 ## Change
 
+[FACT] The standard-library fallback shares one decoder for single-line quoted YAML keys and values in
+block and flow syntax. It accepts standard quoted escapes and rejects malformed ones. Multiline
+scalars and anchors remain outside the fallback subset.
+
 Four phases, one PR each, plus P1b, the kit's own profile (#322):
 
 - **P1 — schema and dual-read resolver (MINOR): done in #327 (c85e381).**
@@ -251,3 +255,4 @@ Four phases, one PR each, plus P1b, the kit's own profile (#322):
 - 2026-11-19: done. P1 (#327), P1b (#336), P2a (#351), P2b (#358) and P4 (#375, released in 17.0.0, #376) are in `main`; the
   `spec_root` hardening of the #344 review shipped with P2a and `test_preset_falls_back_to_the_default_kind_when_the_kind_is_invalid`
   (`platforms/ci/validations/test_profile.py`) pins the `preset()` fallback. Issue #322 closed by the owner.
+- 2026-12-06: align quoted-scalar decoding with the standard YAML reader. Cover both CLI parser modes and real path-rule delivery.
