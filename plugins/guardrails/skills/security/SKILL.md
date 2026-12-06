@@ -5,11 +5,7 @@ argument-hint: "[deps | secrets | endpoints | all] to scan | empty for design ru
 triggers:
   - user
   - model
-allowed-tools:
-  - read
-  - grep
-  - glob
-  - exec
+allowed-tools: [Read, Grep, Glob, Bash, exec]
 ---
 
 # Security

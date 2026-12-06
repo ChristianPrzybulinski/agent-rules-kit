@@ -5,12 +5,7 @@ argument-hint: "[start | review | handoff <topic> | audit]"
 triggers:
   - user
   - model
-allowed-tools:
-  - read
-  - grep
-  - glob
-  - exec
-  - edit
+allowed-tools: [Read, Grep, Glob, Bash, exec, Edit]
 ---
 
 # Session

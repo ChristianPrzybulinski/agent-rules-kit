@@ -50,6 +50,18 @@ User-level rule symlinks are opt-in with `AI_KIT_USER_RULES=1` (in a synced repo
 | Codex | supported events after user trust; see the hook compatibility record (KIT-081) | the generated path-rule block in each folder's `AGENTS.md` (`sync-project.sh`, KIT-067), and the repo's own `.claude/rules/` on the `AGENTS.md` Boundaries line | runtime-dependent; kit shared profiles are not automatically loaded | `agents/openai.yaml` policy |
 | Claude Code | PreToolUse guard and git context after a commit or PR, PostToolUse format/lint and path rules, SessionStart session-start checklist, synced-folder warning and git state after compaction, SubagentStart attribution line, InstructionsLoaded rule-load log (`skill_usage.py --rules`), best effort | `paths`, given by the plugin's PostToolUse hook in a synced repository (KIT-081 stage 3) | shared profiles | `disable-model-invocation: true` |
 
+## Skill permissions
+
+`allowed-tools` is client-specific preapproval, not a portable security boundary or an exclusive tool allowlist. The shared skills use Claude's case-sensitive `Read`, `Edit`, `Grep`, `Glob` and `Bash`; each `Bash` entry retains the `exec` alias for Devin. The validator rejects lowercase Claude names and an unpaired shell alias. The skills keep their existing logical tool categories.
+
+| Client | Contract and evidence |
+|---|---|
+| Claude Code 2.1.287 / 2.1.288 | Invoking an inline skill pre-approves its canonical names. Unlisted tools still use session permissions. The native probe checks writes, reads/searches outside the working directory, explicit tool removal and settings deny rules; it does not establish every permission mode or forked-skill behavior. |
+| Codex CLI 0.164.0 | `allowed-tools` is absent from its [native parsed skill metadata](https://github.com/openai/codex/blob/6aaac694803004a63c6f393d153c96d22521a6b9/codex-rs/skills/src/parser.rs). Session approval policy and sandbox settings control execution. Skill text may still reach the model; it grants no native tool permission. The probe checks that a skill's shell entry cannot override the read-only sandbox. Other CLI/desktop builds require their own evidence. |
+| Devin CLI/Desktop | Prior parser evidence preserves `exec` and normalizes the other names' case. Runtime permission validation is outside #482's approved scope; parser acceptance is not proof of effective preapproval. |
+
+Run `python3 platforms/tools/probe_skill_permissions.py --client claude --output /tmp/kit-permissions-claude` or the same command with `--client codex` and a different new output directory. These explicit, version-pinned probes use scripted localhost responses rather than a paid model; a missing or different client fails instead of skipping. `--binary` selects the executable. CI's `test_skill_permissions.py` checks the shipped vocabulary and validator without requiring either client. See [#482](https://github.com/ChristianPrzybulinski/agent-rules-kit/issues/482) for the original controls and their limits. No global approval policy or sandbox is changed by installing this fix.
+
 ## Devin plugin
 
 The existing repository source remains valid: the content-free root meta-plugin requires `guardrails`, so installing the repo installs the full kit:

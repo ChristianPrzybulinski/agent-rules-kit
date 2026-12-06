@@ -8,11 +8,7 @@ triggers:
 subagent: true
 context: fork
 background: false
-allowed-tools:
-  - read
-  - grep
-  - glob
-  - exec
+allowed-tools: [Read, Grep, Glob, Bash, exec]
 ---
 
 # Investigate

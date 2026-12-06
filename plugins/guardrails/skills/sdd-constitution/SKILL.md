@@ -5,12 +5,7 @@ argument-hint: "[product description and stack, or 'review']"
 triggers:
   - user
 disable-model-invocation: true
-allowed-tools:
-  - read
-  - glob
-  - grep
-  - edit
-  - exec
+allowed-tools: [Read, Glob, Grep, Edit, Bash, exec]
 ---
 
 # SDD 0 — Constitution

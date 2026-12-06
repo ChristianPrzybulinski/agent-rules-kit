@@ -5,12 +5,7 @@ argument-hint: "[branch | commit | pr | release | lfs init | lfs audit | lfs mig
 triggers:
   - user
   - model
-allowed-tools:
-  - read
-  - grep
-  - glob
-  - exec
-  - edit
+allowed-tools: [Read, Grep, Glob, Bash, exec, Edit]
 ---
 
 # Git and GitHub

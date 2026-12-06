@@ -39,6 +39,7 @@ in `../features/` in their own format. Classify claims: `[FACT]` `[DECISION]` `[
 | [KIT-117](features/KIT-117.md) | Require an evidenced why chain on fix and improvement PRs, checked as a WARN | delivered | #455 |
 | [KIT-118](features/KIT-118.md) | Bound instruction growth and load only the applicable workflow | delivered | — |
 | [KIT-119](features/KIT-119.md) | Keep each feature in one canonical document | proposed | — |
+| [KIT-120](features/KIT-120.md) | Correct skill permission contracts for Claude and Codex | in-progress | #488 |
 
 ## Decisions
 
