@@ -283,11 +283,13 @@ scan_removed_kit_skills() { # $1 = repo dir; prints one line per citation of a r
   return 1
 }
 
-warn_synced_folder() { # $1 = repo dir; reruns the plugin's SessionStart hook for it and prints its warning
+warn_synced_folder() { # $1 = repo dir; runs the plugin's cloud-folder detector and prints its warning
   python3 - "$KIT_DIR/plugins/guardrails/hooks/hooks.json" "$1" <<'PY' || true
 import json, subprocess, sys
 for group in json.load(open(sys.argv[1]))["hooks"].get("SessionStart", []):
     for hook in group.get("hooks", []):
+        if "is inside the cloud-synced folder" not in hook["command"]:
+            continue  # other SessionStart hooks need a real agent event
         try:
             result = subprocess.run(["bash", "-c", hook["command"]], input=json.dumps({"cwd": sys.argv[2]}),
                                     stdout=subprocess.PIPE, universal_newlines=True, timeout=hook.get("timeout", 10))

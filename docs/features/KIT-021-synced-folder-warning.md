@@ -21,6 +21,9 @@ Detection on this Mac, 2026-10-31: `xattr -p com.apple.file-provider-domain-id ~
 
 ## Change
 
+[FACT] Standalone project sync uses the existing cloud-folder detector. It does not dispatch the
+other SessionStart hooks. The install and check modes preserve the detector warning.
+
 - `plugins/core/hooks/hooks.json` gains a `SessionStart` group, matcher `^startup$`, timeout 5. Its inline `python3 -c` command resolves the payload's `cwd` (symlinks followed) and checks it against:
   - `~/Library/Mobile Documents` (iCloud Drive) and `~/Library/CloudStorage` (File Provider clients such as Dropbox, Google Drive and OneDrive);
   - on macOS, `~/Documents` and `~/Desktop` when `xattr -p com.apple.file-provider-domain-id` prints a value (iCloud Desktop & Documents). `xattr` runs only when the working directory is under one of them, so a repository elsewhere starts no subprocess;
@@ -47,3 +50,4 @@ Detection on this Mac, 2026-10-31: `xattr -p com.apple.file-provider-domain-id ~
 - 2026-10-31: one `check_kit.py --links` run at load average 18 timed out the `unsynced folder` case against the 5 s budget; the same command takes 0.09 s at load 16. The hook now runs `xattr` only under `~/Documents` or `~/Desktop`, and `sync-project.sh` treats a timeout as no warning instead of a Python traceback.
 - 2026-10-31: the pre-merge rerun at load average 20 timed out the same case again. Cause: `check_kit.py` ran each case with only `PATH` and `HOME`; without `TMPDIR` the macOS `/usr/bin/python3` shim skips its xcrun cache, so `python3 -c pass` took 0.20 s instead of 0.04 s at load 7, and 0.86 s on the first call. The detector itself took 0.12 s. A real session has `TMPDIR`, so the harness now passes it through.
 - 2026-10-31: after the merge, `check_kit.py --links` timed out the first two cases twice more at load 15–23, even with `TMPDIR`. At load 19.7 the first hook run through the `/usr/bin/python3` shim took 2.67 s and later runs 0.33–0.36 s, while the real interpreter took 0.15–0.16 s every time. The cases now put a `python3` link to `sys.executable` first on `PATH`, as the post-edit cases do, and the `TMPDIR` pass-through is gone. A real session still starts the hook through the shim, so on a loaded Mac the warning can miss its 5 s budget.
+- 2026-12-06: limit standalone sync to the folder detector (#479), covered in both install and check modes.
