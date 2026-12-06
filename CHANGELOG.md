@@ -6,6 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ### Fixed
 - KIT-120 (#482): skill preapproval uses Claude case-sensitive tool names, retaining the paired `exec` shell alias; schema and validator reject the ineffective lowercase contract. Preserve logical tool categories and document Codex session/sandbox enforcement. Add explicit version-pinned local execution probes and CI vocabulary regression tests. No global client permissions or install layout changes; Devin runtime validation is outside scope.
+- KIT-069 (#487): reject closure transitions with missing measurements or incompatible/returned outcomes before changing status; classify FEAT Proof clauses so capture IDs never execute, missing selections fail, and manual/evidence approval remains explicitly pending. Closure and release reuse requires unchanged inputs under the shared recorded-results contract.
 
 ## [18.5.0] - 2026-12-05
 
