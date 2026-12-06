@@ -349,7 +349,7 @@ class ProfileTest(Project):
         self.assertEqual(selected, ["json", "protocol", "spec"])
         self.assertIn("migrations", pr.selected_rules({"java"}))
         self.assertNotIn("assets", pr.selected_rules({"java", "docs"}))
-        self.assertEqual(given(self.run_hook()), ["code", "godot"])
+        self.assertEqual(given(self.run_hook(file_path="client/a.gd")), ["code", "godot"])
 
     def test_a_rule_outside_the_profile_is_never_given(self):
         (self.project / ".ai-kit.yaml").write_text(stacks("docs"), encoding="utf-8")
@@ -362,7 +362,7 @@ class ProfileTest(Project):
         """KIT-087 P4: the marker of kit 16 and earlier still gates the hook; only the stacks select rules."""
         (self.project / "CLAUDE.md").write_text(marker("godot") + "@AGENTS.md\n", encoding="utf-8")
         self.assertTrue(pr.synced(self.project))
-        self.assertEqual(given(self.run_hook(session="old-1")), ["code", "godot"], "the stacks give the rules")
+        self.assertEqual(given(self.run_hook(session="old-1", file_path="client/a.gd")), ["code", "godot"], "the stacks give the rules")
         (self.project / ".ai-kit.yaml").unlink()
         self.assertEqual(self.run_hook(session="old-2"), "", "no stacks, no rule: the marker's list is not read")
         (self.project / ".ai-kit.yaml").write_text("stacks: {}\n", encoding="utf-8")
@@ -373,6 +373,48 @@ class ProfileTest(Project):
             self.assertTrue((PLUGIN / "rules" / f"{name}.md").is_file(), name)
         self.assertEqual(len(pr.selected_rules({"godot", "java", "python", "docs"})),
                          len(list((PLUGIN / "rules").glob("*.md"))))
+
+
+class ScopedProfileTest(Project):
+    profile = "docs,godot:client,java:server"
+
+    def test_named_stack_rules_do_not_escape_their_folders(self) -> None:
+        cases = {"client/a.gd": ["code", "godot"], "server/a.gd": ["code"],
+                 "other/a.gd": [], "server/A.java": ["code", "java"],
+                 "client/A.java": ["code"], "server/tools/check.py": ["code", "python"]}
+        for path, expected in cases.items():
+            with self.subTest(path=path):
+                self.assertEqual(given(self.run_hook(file_path=path, session=path)), expected)
+
+    def test_explicit_rule_scope_overrides_the_stack_folder(self) -> None:
+        (self.project / ".ai-kit.yaml").write_text(
+            stacks(self.profile) + "sdd:\n  rule_paths:\n    protocol: [client]\n    godot: [game]\n", encoding="utf-8")
+        cases = {"server/protocol/a.md": [], "client/protocol/a.md": ["protocol"],
+                 "client/a.gd": ["code"], "game/a.gd": ["godot"]}
+        for path, expected in cases.items():
+            with self.subTest(path=path):
+                self.assertEqual(given(self.run_hook(file_path=path, session=path)), expected)
+
+    def test_spec_root_is_canonical_in_every_document_layout(self) -> None:
+        for documents, flow in (("single", "full"), ("single", "feat-only"), ("split", "full")):
+            (self.project / ".ai-kit.yaml").write_text(
+                "stacks: {design: docs}\nspec_root: design/spec\nsdd:\n"
+                f"  documents: {documents}\n  flow: {flow}\n", encoding="utf-8")
+            for path, expected in (("design/spec/spec.md", ["spec"]), ("docs/spec/spec.md", []),
+                                   ("design/design/spec/spec.md", [])):
+                with self.subTest(documents=documents, flow=flow, path=path):
+                    self.assertEqual(given(self.run_hook(file_path=path, session=f"{documents}-{flow}-{path}")), expected)
+
+    def test_explicit_spec_scope_prefixes_the_canonical_root(self) -> None:
+        (self.project / ".ai-kit.yaml").write_text(
+            "stacks: {'.': docs}\nspec_root: design/spec\nsdd: {rule_paths: {spec: [legacy]}}\n", encoding="utf-8")
+        self.assertEqual(given(self.run_hook(file_path="legacy/design/spec/a.md")), ["spec"])
+        self.assertEqual(self.run_hook(file_path="design/spec/a.md", session="outside"), "")
+
+    def test_unknown_rule_override_gives_no_rule(self) -> None:
+        (self.project / ".ai-kit.yaml").write_text(
+            stacks(self.profile) + "sdd: {rule_paths: {unknown: [client]}}\n", encoding="utf-8")
+        self.assertEqual(self.run_hook(file_path="client/a.gd"), "")
 
 
 class StateAndLogTest(Project):

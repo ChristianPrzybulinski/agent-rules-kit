@@ -6,6 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ### Fixed
 - KIT-069 (#487): reject closure transitions with missing measurements or incompatible/returned outcomes before changing status; classify FEAT Proof clauses so capture IDs never execute, missing selections fail, and manual/evidence approval remains explicitly pending. Closure and release reuse requires unchanged inputs under the shared recorded-results contract.
+- KIT-081 amendment: use one effective rule-applicability resolver for hooks and generated project instructions, honoring stack folders, custom spec roots and explicit rule-path overrides while preserving compaction and fail-open behavior.
 
 ## [18.5.0] - 2026-12-05
 

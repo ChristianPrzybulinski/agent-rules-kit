@@ -319,7 +319,7 @@
           "x-read-by": "sdd"
         },
         "rule_paths": {
-          "description": "Kit rule name -> folders its globs are scoped to, '.' for the whole repository; wins over the --profile folders; read by sync-project.sh",
+          "description": "Kit rule name -> prefixes for its globs, '.' for the whole repository; wins over stack folders; shared by sync-project.sh and the path-rule hook. The spec rule uses spec_root relative to the repository; an explicit spec entry prefixes that pattern.",
           "type": "object",
           "propertyNames": {
             "pattern": "^[a-z][a-z0-9-]*$"
