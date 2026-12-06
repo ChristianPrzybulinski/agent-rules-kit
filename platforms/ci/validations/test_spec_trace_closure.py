@@ -213,6 +213,62 @@ class ClosureCommandTest(unittest.TestCase):
     def validate(self, *extra):
         return self.run_main("validate", str(self.spec), "FEAT-001", "--at", "1a2b3c4", *extra)
 
+    def test_validate_refuses_missing_results_for_both_release_modes(self) -> None:
+        for release, outcome in (("merge", "delivered (release: merge)"), ("manual", "validated")):
+            for result in ("not run: no runner", "TBD", "planned: tomorrow"):
+                for check_only in (True, False):
+                    with self.subTest(release=release, result=result, check_only=check_only):
+                        closure = CLOSURE.replace("validated", outcome)
+                        closure += f"| Required smoke | `smoke` | {result} |\n"
+                        self.fixture(release=release, closure=closure)
+                        before = self.feat_text(), self.need_text()
+                        code, output = self.validate(*(["--check"] if check_only else []))
+                        self.assertEqual(code, 1, output)
+                        self.assertIn("closure", output)
+                        self.assertEqual((self.feat_text(), self.need_text()), before)
+
+    def test_validate_refuses_returned_and_incompatible_outcomes(self) -> None:
+        for release, outcome in (("merge", "returned: follow-up pending"),
+                                 ("manual", "returned: follow-up pending"),
+                                 ("manual", "delivered (release: merge)")):
+            with self.subTest(release=release, outcome=outcome):
+                self.fixture(release=release, closure=CLOSURE.replace("validated", outcome))
+                before = self.feat_text(), self.need_text()
+                code, output = self.validate()
+                self.assertEqual(code, 1, output)
+                self.assertIn("outcome", output)
+                self.assertEqual((self.feat_text(), self.need_text()), before)
+
+    def test_validate_refuses_multiple_outcomes(self) -> None:
+        closure = CLOSURE + "\nMain: 1a2b3c4 · 2026-11-14 · outcome returned: pending\n"
+        self.fixture(closure=closure)
+        code, output = self.validate("--check")
+        self.assertEqual(code, 1, output)
+        self.assertIn("outcome", output)
+
+    def test_validate_accepts_complete_closures_for_both_release_modes(self) -> None:
+        for release, outcome in (("merge", "delivered (release: merge)"),
+                                 ("merge", "validated"), ("manual", "validated")):
+            with self.subTest(release=release, outcome=outcome):
+                self.fixture(release=release, closure=CLOSURE.replace("validated", outcome))
+                code, output = self.validate()
+                self.assertEqual(code, 0, output)
+                target = "delivered" if release == "merge" else "validated"
+                self.assertIn(f"status: {target}\n", self.feat_text())
+
+    def test_versioned_closure_cannot_bypass_missing_results(self) -> None:
+        self.fixture(closure=CLOSURE.replace("validated", "delivered (release: merge)")
+                     .replace("0 findings", "not run: no runner"))
+        path = self.spec / "features/FEAT-001.md"
+        text = path.read_text(encoding="utf-8")
+        text = text.replace("## Tasks", "## Versions\n\n### 0.1.0\n\nStatus: in-progress\n"
+                            "Scope: REQ-F-001\n\n#### Tasks").replace("## Closure", "#### Closure")
+        path.write_text(text, encoding="utf-8")
+        code, output = self.validate("--check")
+        self.assertEqual(code, 1, output)
+        self.assertIn("FEAT-001 0.1.0", output)
+        self.assertEqual(path.read_text(encoding="utf-8"), text)
+
     def test_validate_under_release_manual_sets_validated(self):
         self.fixture(release="manual")
         code, out = self.validate()

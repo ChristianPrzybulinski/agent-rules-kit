@@ -57,6 +57,7 @@ import check_spec  # noqa: E402
 import pr_gates  # noqa: E402
 from pr_gates import command_allowed, expand_braces, parse_files_cell, path_matches  # noqa: E402
 from spec_records import RecordPath, embedded_paths  # noqa: E402
+from proof_clauses import evidence_clauses, parse_clause, split_clauses  # noqa: E402
 
 COLUMNS = ("ID", "Task", "Files", "Proof of completion", "Covers", "Depends on", "Status", "Complexity", "Model",
            "Wave", "Item")
@@ -474,32 +475,20 @@ def parse_feat(path: Path, cfg: Config) -> list | None:
     return parse_rows(path.stem, text, cfg)
 
 
-def split_clauses(cell: str) -> list:
-    """Split a proof cell on `;` outside backticks."""
-    out, buf, inside = [], [], False
-    for ch in cell:
-        if ch == "`":
-            inside = not inside
-        if ch == ";" and not inside:
-            out.append("".join(buf).strip())
-            buf = []
-        else:
-            buf.append(ch)
-    out.append("".join(buf).strip())
-    return [c for c in out if c]
-
-
 def command_shaped(text: str, cfg: Config) -> bool:
     first = text.split(None, 1)[0] if text.split() else ""
     return bool(first) and (first in cfg.allowlist or first.startswith(("./", "~/", "!")))
 
 
-def clause_commands(clause: str, cfg: Config) -> tuple:
-    """(whole clause is a command, inline backticked commands of a prose clause)."""
-    if clause.startswith("`") and clause.endswith("`") and clause.count("`") == 2:
-        return command_shaped(clause[1:-1].strip(), cfg), []
-    spans = re.findall(r"`([^`]+)`", clause)
-    return False, [s.strip() for s in spans if " " in s.strip() and command_shaped(s.strip(), cfg)]
+def clause_commands(clause: str, cfg: Config) -> tuple[bool, list[str]]:
+    """Select command-shaped candidates from the shared typed clause grammar."""
+    parsed = parse_clause(clause)
+    if parsed.kind != "command":
+        return False, []
+    whole = clause.startswith("`") and clause.endswith("`") and clause.count("`") == 2
+    if whole:
+        return command_shaped(parsed.commands[0], cfg), []
+    return False, [command for command in parsed.commands if command_shaped(command, cfg)]
 
 
 def short(text: str, n: int = 48) -> str:
@@ -860,26 +849,6 @@ def rule_i(row: Row, cfg: Config | None = None) -> list:
                                f"names '{hit[1]}', governed by {entry['dec']} ({entry['policy']}), but cites no "
                                f"{entry['dec']}", "i"))
     return out
-
-
-_EVIDENCE_RE = re.compile(r"evidence:\s+(?P<kind>screen|motion)\s+`(?P<id>[a-z0-9][a-z0-9-]*)`"
-                          r"(?:\s+states\s+(?P<states>`[a-z0-9_]+`(?:\s*,\s*`[a-z0-9_]+`)*))?")
-
-
-def evidence_clauses(proof: str) -> tuple:
-    """The `evidence:` clauses of a proof as {kind, id, states}, and one error per clause that breaks the grammar
-    `evidence: screen|motion `<id>` [states `<s>`, ...]` (a motion takes no states)."""
-    clauses, errors = [], []
-    for text in split_clauses(proof):
-        if not text.startswith("evidence:"):
-            continue
-        m = _EVIDENCE_RE.fullmatch(" ".join(text.split()))
-        if not m or (m["kind"] == "motion" and m["states"]):
-            errors.append(f"evidence: bad clause '{text}'")
-        else:
-            states = re.findall(r"`([^`]+)`", m["states"]) if m["states"] else None
-            clauses.append({"kind": m["kind"], "id": m["id"], "states": states})
-    return clauses, errors
 
 
 def rule_j(row: Row, cfg: Config | None = None) -> list:
