@@ -7,6 +7,8 @@ all original bytes. RecordPath never writes a projected standalone file.
 from __future__ import annotations
 
 import re
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass
 from html import unescape
 from pathlib import Path
@@ -236,6 +238,32 @@ def parse_embedded(source: Path, text: str | None = None,
     return records
 
 
+_record_parses: ContextVar[dict[tuple[Path, str], list[EmbeddedRecord]] | None] = ContextVar(
+    "_record_parses", default=None
+)
+
+
+@contextmanager
+def reuse_record_parses():
+    """Reuse read-only record parses for the duration of one trace operation."""
+    token = _record_parses.set({})
+    try:
+        yield
+    finally:
+        _record_parses.reset(token)
+
+
+def read_records(source: Path, text: str) -> list[EmbeddedRecord]:
+    """Read records for this exact source text. Callers treat the returned records as read-only."""
+    parses = _record_parses.get()
+    if parses is None:
+        return parse_embedded(source, text)
+    key = (source, text)
+    if key not in parses:
+        parses[key] = parse_embedded(source, text)
+    return parses[key]
+
+
 def heading_anchor(title: str) -> str:
     """Conservatively reserve ID slugs, including inline Markdown decorations."""
     title = re.sub(r"\s+#+\s*$", "", title)
@@ -319,7 +347,7 @@ class RecordPath:
 
     def read_text(self, encoding: str = "utf-8") -> str:
         text = self.source.read_text(encoding=encoding)
-        records = parse_embedded(self.source, text)
+        records = read_records(self.source, text)
         if self.record_id:
             matches = [record for record in records if record.id == self.record_id]
             if len(matches) != 1:
@@ -370,4 +398,4 @@ def replace_record(original: str, records: list[EmbeddedRecord], rid: str, text:
 
 def embedded_paths(spec_dir: Path, kind: str) -> list[RecordPath]:
     return [record.path for source in sorted((spec_dir / "features").glob("*.md"))
-            for record in parse_embedded(source) if record.kind == kind]
+            for record in read_records(source, source.read_text(encoding="utf-8")) if record.kind == kind]

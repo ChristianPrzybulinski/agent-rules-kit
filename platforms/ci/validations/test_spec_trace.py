@@ -9,6 +9,7 @@ import tempfile
 import textwrap
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 LAYER = "integration"  # KIT-077 layer (platforms/tools/run_tests.py): starts processes (scripts, git, temp repos)
 COVERS = ("platforms/ci/validations/spec_trace.py",)
@@ -16,6 +17,7 @@ COVERS = ("platforms/ci/validations/spec_trace.py",)
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import spec_trace as trace  # noqa: E402
+import spec_records  # noqa: E402
 
 FEAT = """\
 ---
@@ -99,6 +101,35 @@ def fixture(root, journey=JOURNEY):
 
 def errors(root, repos=()):
     return trace.check(trace.load(root / "docs/spec", repos))
+
+
+class EmbeddedSnapshotTest(unittest.TestCase):
+    def test_load_parses_embedded_host_once_and_rechecks_edited_text(self):
+        with tempfile.TemporaryDirectory() as folder:
+            spec_dir = Path(folder) / "docs/spec"
+            records = "".join(
+                f"### {rid}\n\n```spec-record\n"
+                f"record: requirement\nid: {rid}\ntype: functional\n"
+                "features: [FEAT-001]\n```\n\n#### Statement\n\nOriginal.\n\n"
+                for rid in ("REQ-F-001", "REQ-F-002")
+            )
+            host = write(spec_dir, "features/FEAT-001.md",
+                         FEAT.format(fid="FEAT-001", reqs="REQ-F-001, REQ-F-002") + "\n## Rules\n\n" + records)
+            with patch.object(spec_records, "parse_embedded", wraps=spec_records.parse_embedded) as parse:
+                spec = trace.load(spec_dir)
+                self.assertEqual(set(spec.reqs), {"REQ-F-001", "REQ-F-002"})
+                self.assertEqual([call.args[0] for call in parse.call_args_list], [host.resolve()])
+
+            record_path = spec.reqs["REQ-F-001"]["path"]
+            with spec_records.reuse_record_parses():
+                self.assertIn("Original.", record_path.read_text())
+                host.write_text(host.read_text().replace("Original.", "Revision."), encoding="utf-8")
+                self.assertIn("Revision.", record_path.read_text())
+                host.write_text(host.read_text() + "## REQ-F-001\n", encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, "duplicate heading anchor"):
+                    record_path.read_text()
+            with self.assertRaisesRegex(trace.SpecFileError, "duplicate heading anchor"):
+                trace.load(spec_dir)
 
 
 class CheckTest(unittest.TestCase):

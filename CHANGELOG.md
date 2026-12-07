@@ -4,6 +4,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+### Fixed
+- KIT-119 (#502): Reuse embedded-record parses within trace loads and impact comparisons while retaining validation of changed source text.
+
 ## [18.6.1] - 2026-12-06
 
 ### Fixed
