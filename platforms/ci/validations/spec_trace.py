@@ -192,7 +192,9 @@ import yaml
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import check_spec  # noqa: E402  (the sdd parameters, resolved from .ai-kit.yaml)
-from spec_records import RecordPath, embedded_paths, parse_embedded, project_document, projected_text  # noqa: E402
+from spec_records import (  # noqa: E402
+    RecordPath, embedded_paths, project_document, projected_text, read_records, reuse_record_parses,
+)
 
 MATRIX = "traceability.md"
 
@@ -428,6 +430,7 @@ def load_params(spec_dir: Path) -> tuple:
     return check_spec.load_params(spec_dir, folder)
 
 
+@reuse_record_parses()
 def load(spec_dir: Path, extra_repos: Iterable[str] = ()) -> Spec:
     spec_dir = spec_dir.resolve()
     root = repo_root(spec_dir)
@@ -2544,13 +2547,14 @@ def file_at(root, rev, path):
     if shown.returncode != 0:
         return ""
     if isinstance(path, RecordPath):
-        records = parse_embedded(source, shown.stdout)
+        records = read_records(source, shown.stdout)
         if path.record_id:
             return next((projected_text(record, shown.stdout) for record in records if record.id == path.record_id), "")
         return project_document(shown.stdout, records)
     return shown.stdout
 
 
+@reuse_record_parses()
 def changes(spec, base, head):
     """Return [(label, steps)] for every REQ, FEAT task row, FEAT text or journey the diff changes."""
     try:
@@ -2580,7 +2584,7 @@ def changes(spec, base, head):
 
 
 def embedded_changes(spec: Spec, base: str, head: str, path: Path) -> list:
-    snapshots = [{record.id: record for record in parse_embedded(path, file_at(spec.root, rev, path))}
+    snapshots = [{record.id: record for record in read_records(path, file_at(spec.root, rev, path))}
                  for rev in (base, head)]
     old, new = snapshots
     found = []
