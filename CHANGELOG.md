@@ -4,6 +4,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+### Added
+- KIT-121: `sdd.row_status: github` reads the state of a task row that has an issue from GitHub (a merged closing PR or a closed issue is `done`), leaves `—` in its Status cell and writes no row state to the repository: `mark-done` and `status --write` refuse, `status` reads no row, `sync-status --write` moves only FEAT status, and `clear-row-status --write` moves an existing project once. `sdd.matrix: artifact` keeps `traceability.md` out of the repository: `check` does not read it and `generate` writes it for a CI artifact or a local reader.
+
 ### Fixed
 - KIT-119 (#502): Reuse embedded-record parses within trace loads and impact comparisons while retaining validation of changed source text.
 

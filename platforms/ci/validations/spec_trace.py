@@ -16,13 +16,20 @@
                                        feat-only` a FEAT's status from its PR (KIT-100); dry run without --write;
                                        --write sets `updated` to today in every FEAT file it writes
   spec_trace.py mark-done SPEC FEAT-NNN Tn [--pr REPO#N]
-                                       set the task row's Status to `done` and append a History line
+                                       set the task row's Status to `done` and append a History line;
+                                       refused under `sdd.row_status: github` (KIT-121)
+  spec_trace.py clear-row-status SPEC [--write] [--backlog OWNER/NAME]
+                                       `sdd.row_status: github` only (KIT-121): `—` in the Status cell of every
+                                       row that has an issue, unless the cell says cancelled or superseded; dry
+                                       run without --write
   spec_trace.py status SPEC [--write]  derive each FEAT's status from its task rows (in-progress at most);
                                        fail on a mismatch or a validated/delivered FEAT with an open row,
                                        or with --write rewrite `status` and `updated` (set to today in every
                                        FEAT it rewrites, one already dated today included) and add the History
                                        line `status: <old> -> in-progress (<rows>)`, whether a doing or a
-                                       done row moved it (intended since #247: every move is recorded)
+                                       done row moved it (intended since #247: every move is recorded);
+                                       under `sdd.row_status: github` (KIT-121) rows live on GitHub: `status`
+                                       reads none and --write is refused (sync-status --write moves FEATs)
   spec_trace.py validate SPEC FEAT-NNN --at SHA [--check]
                                        sdd-review: every row done, a `## Closure` record, every step of a
                                        journey its NEEDs list filled; then `validated`, or `delivered` under
@@ -2123,7 +2130,8 @@ def check(spec):
         errors += index_errors(spec)
     matrix = spec.spec_dir / MATRIX
     # The matrix is required with journeys or processes and kept fresh once it exists; a project with none needs none.
-    if (journeys_on(spec) or spec.processes or spec.enablers or
+    # Under `sdd.matrix: artifact` (KIT-121) it is not committed, so check never reads it.
+    if not matrix_artifact(spec) and (journeys_on(spec) or spec.processes or spec.enablers or
             (spec.spec_dir / "processes").is_dir() or (spec.spec_dir / "enablers").is_dir()
             or matrix.exists()) and (
             not matrix.exists() or matrix.read_text(encoding="utf-8") != render_matrix(spec)):
@@ -2259,6 +2267,20 @@ def rewrite_status(spec, today):
                                          f"({', '.join(started_rows(feat))})")
         changed.append(f"{fid}: {feat['status']} -> {new}")
     return changed
+
+
+TRACKED = "—"  # KIT-121: the Status cell of a row whose state its GitHub issue holds
+
+
+def github_rows(spec):
+    """`sdd.row_status: github` (KIT-121): a row that has an issue reads its state from GitHub, never from its cell,
+    and no tool writes a row state to the repository."""
+    return (spec.params or {}).get("row_status") == "github"
+
+
+def matrix_artifact(spec):
+    """`sdd.matrix: artifact` (KIT-121): traceability.md is generated where it is read and never committed."""
+    return (spec.params or {}).get("matrix") == "artifact"
 
 
 def release_mode(spec):
@@ -2522,6 +2544,9 @@ def mark_done(spec, fid, tid, pr, today):
     feat = spec.feats.get(fid)
     if feat is None or tid not in feat["tasks"]:
         raise SystemExit(f"{fid} {tid} is not a task row of a FEAT in {spec.spec_dir}")
+    if github_rows(spec):
+        raise SystemExit(f"{fid} {tid}: sdd.row_status is github (KIT-121): a row is done when its issue is closed "
+                         "or its PR merged, and nothing marks it in the repository")
     text = feat["path"].read_text(encoding="utf-8")
     _, body = split_frontmatter(text)
     column = status_column(body)
@@ -2946,6 +2971,21 @@ def derive_task_status(current, issue, prs, settings):
     return "todo", [], False
 
 
+def derive_github_row(cell, issue, prs, settings):
+    """(state, refs or reasons, warn?) of one row under `sdd.row_status: github` (KIT-121). The cell decides only for
+    a cancelled or superseded row (an owner decision) and for a row with no issue (`—` there reads as todo). With an
+    issue: a merged closing PR or a closed issue is done, a not-planned close cancelled, a blocked label blocked, an
+    open PR or a progress label doing, else todo."""
+    if cell in ROW_FROZEN:
+        return cell, [], False
+    if issue is None:
+        return ("todo" if cell in (TRACKED, "-", "–", "") else cell), ["no issue"], cell == TRACKED
+    new, via, _ = derive_task_status("todo", issue, prs, settings)
+    if issue["state"] == "closed" and issue["reason"] != "not_planned":
+        return "done", via or [f"#{issue['number']} closed"], False
+    return new, via, False
+
+
 def row_repositories(spec, settings):
     """The repositories, other than the backlog, that the Item cells of the rows `sync_status` reads name, sorted."""
     named = {}
@@ -2979,7 +3019,24 @@ def sync_status(spec, settings, write, today, gh=run_gh):
     rows name, whatever the case of its name. A repository whose issues cannot be listed is reported with a WARN and
     the rows that cite it keep their status: they neither fall back to the title (a backlog issue titled like the row
     could move it to a wrong state) nor stop the run, since only those rows are in doubt. The backlog, or a PR
-    repository whose pulls cannot be listed (`closing_prs`), stops the run: any row may depend on them."""
+    repository whose pulls cannot be listed (`closing_prs`), stops the run: any row may depend on them. Under
+    `sdd.row_status: github` (KIT-121) the row states are read, never written: only FEAT status moves."""
+    lines, changed, closing = derive_rows(spec, settings, gh)
+    pr_feat_status(spec, settings, closing, lines, today, gh)  # KIT-100: a feat-only FEAT follows its PR
+    if not write:
+        print("\n".join(lines) or "sync-status: everything already derived")
+        return 0
+    written = apply_sync(spec, changed, today)
+    print("\n".join(lines))
+    print(f"sync-status: wrote {written} file(s)")
+    return 0
+
+
+def derive_rows(spec, settings, gh=run_gh):
+    """(lines, changed rows by FEAT, closing PRs): each row's state from GitHub, set in `task_status`, and each FEAT's
+    derived status in `sync_status`. Under `sdd.row_status: github` (KIT-121) a row's new state is not a change to
+    write, and only the FEAT moves are listed."""
+    tracked = github_rows(spec)
     repo = settings["repo"]
     if not repo:
         raise SyncError("no backlog repository: set sdd.github.repo, pass --backlog or add an origin remote on GitHub")
@@ -3024,6 +3081,12 @@ def sync_status(spec, settings, write, today, gh=run_gh):
             prs = [p for i in group for n in {i["number"], i.get("bundle", i["number"])}
                    for p in closing.get((repo_key(in_repo), n), [])]
             current = feat["task_status"][tid]
+            if tracked:
+                new, via, warn = derive_github_row(current, issue, prs, settings)
+                if warn:
+                    lines.append(f"WARN {key}: its Status cell is {TRACKED} but no issue was found")
+                feat["task_status"][tid] = new
+                continue
             new, via, warn = derive_task_status(current, issue, prs, settings)
             if warn:
                 lines.append(f"WARN {key}: {in_repo.split('/')[-1]}#{issue['number']} {via[0]}")
@@ -3039,13 +3102,45 @@ def sync_status(spec, settings, write, today, gh=run_gh):
             feat["sync_status"] = new_status
     lines[:0] = [unread_warning(next(n for n in others if repo_key(n) == key), listed[key], rows)
                  for key, rows in sorted(unread.items())]
-    pr_feat_status(spec, settings, closing, lines, today, gh)  # KIT-100: a feat-only FEAT follows its PR
-    if not write:
-        print("\n".join(lines) or "sync-status: everything already derived")
-        return 0
-    written = apply_sync(spec, changed, today)
-    print("\n".join(lines))
-    print(f"sync-status: wrote {written} file(s)")
+    return lines, changed, closing
+
+
+def clear_row_status(spec, settings, write, gh=run_gh):
+    """KIT-121, once when a project moves to `sdd.row_status: github`: `—` in the Status cell of every row that has an
+    issue (its Item cell names one, or a backlog issue carries its `[FEAT-NNN Tn]` title), unless the cell says
+    cancelled or superseded, an owner decision GitHub does not hold. A FEAT with a canonical `issue` keeps its cells:
+    one shared issue proves no row. Rows with no issue keep their word. Returns the exit code."""
+    issues, by_number = task_issues(settings["repo"], gh)
+    total, files = 0, 0
+    for fid in sorted(spec.feats, key=natural_key):
+        feat = spec.feats[fid]
+        if feat.get("issue"):
+            continue
+        text = feat["path"].read_text(encoding="utf-8")
+        header = task_header(split_frontmatter(text)[1])
+        if not header or "Status" not in header:
+            continue
+        column, cleared = header.index("Status"), []
+        for tid, line in feat["tasks"].items():
+            state = feat["task_status"].get(tid)
+            if state in ROW_FROZEN or state in (TRACKED, None):
+                continue
+            ref = item_issue(feat.get("task_item", {}).get(tid), settings)
+            known = (ref and repo_key(ref[0]) == repo_key(settings["repo"]) and ref[1] in by_number) \
+                or f"{fid} {tid}" in issues
+            if not known or len(row_cells(line)) != len(header):
+                continue
+            pieces = row_parts(line)
+            pieces[column + 1] = f" {TRACKED} "
+            text = text.replace(line, "|".join(pieces), 1)
+            cleared.append(tid)
+        if cleared:
+            total += len(cleared)
+            files += 1
+            if write:
+                feat["path"].write_text(text, encoding="utf-8")
+    verb = "cleared" if write else "would clear"
+    print(f"clear-row-status: {verb} {total} Status cell(s) in {files} FEAT file(s)")
     return 0
 
 
@@ -3175,7 +3270,7 @@ def apply_sync(spec, changed, today):
             append_history(feat["path"], feat["sync_history"])
         written += 1
     matrix = spec.spec_dir / MATRIX
-    if spec.journeys or spec.processes or matrix.exists():
+    if not matrix_artifact(spec) and (spec.journeys or spec.processes or matrix.exists()):
         # Load-time copies such as enabler_links are stale after the writes.
         rendered = render_matrix(load(spec.spec_dir))
         if not matrix.exists() or matrix.read_text(encoding="utf-8") != rendered:
@@ -3245,7 +3340,9 @@ def sync_index(spec, today):
         listing = []
         for fid in sorted(spec.feats, key=natural_key):
             feat = spec.feats[fid]
-            if feat["status"] == "in-progress":
+            if feat["status"] == "in-progress" and github_rows(spec):
+                listing.append(f"- {fid} {feat['title']}")  # KIT-121: row counts would move with every merge
+            elif feat["status"] == "in-progress":
                 done = sum(1 for s in feat["task_status"].values() if s == "done")
                 listing.append(f"- {fid} {feat['title']} ({done}/{len(feat['task_status'])} done)")
         block = SYNC_BEGIN + "\n" + ("\n".join(listing) or "- none") + "\n" + SYNC_END
@@ -3316,6 +3413,11 @@ def run_command(argv=None):
     linting = sub.add_parser("lint")
     linting.add_argument("spec", type=Path, nargs="?", help=SPEC_HELP)
     linting.add_argument("feat", nargs="?", help="the FEAT to lint (default: every validated or delivered one)")
+    clear = sub.add_parser("clear-row-status", help="`—` in the Status cell of each row with an issue (KIT-121)")
+    clear.add_argument("spec", type=Path, nargs="?", help=SPEC_HELP)
+    clear.add_argument("--write", action="store_true")
+    clear.add_argument("--backlog", metavar="OWNER/NAME", help="the backlog repository (default: sdd.github.repo, "
+                                                                "else the origin remote)")
     sync = sub.add_parser("sync-status", help="row and FEAT status from GitHub (sdd.tracker: github)")
     sync.add_argument("spec", type=Path, nargs="?", help=SPEC_HELP)
     sync.add_argument("--write", action="store_true")
@@ -3372,6 +3474,28 @@ def run_command(argv=None):
             raise SystemExit(f"--pr {args.pr!r} is not <repo>#<n>")
         print(mark_done(spec, args.feat, args.task, args.pr, today))
         return 0
+    if args.command == "status" and github_rows(spec):
+        if args.write:
+            print("FAIL: sdd.row_status is github (KIT-121): row states live on GitHub; run sync-status --write to "
+                  "move FEAT status", file=sys.stderr)
+            return 2
+        print(f"spec-trace status: OK ({len(spec.feats)} FEATs; rows read on GitHub, sdd.row_status: github)")
+        return 0
+    if args.command == "clear-row-status":
+        if not github_rows(spec):
+            print("FAIL: clear-row-status needs sdd.row_status: github (KIT-121)", file=sys.stderr)
+            return 2
+        try:
+            return clear_row_status(spec, github_settings(spec.spec_dir, args.backlog), args.write)
+        except SyncError as error:
+            print(f"FAIL: clear-row-status: {error}", file=sys.stderr)
+            return 2
+    if github_rows(spec) and args.command in ("validate", "lint", "checklist"):
+        try:  # KIT-121: these read row states, which live on GitHub
+            derive_rows(spec, github_settings(spec.spec_dir))
+        except SyncError as error:
+            print(f"FAIL: {args.command}: row states not read from GitHub: {error}", file=sys.stderr)
+            return 2
     if args.command == "status":
         if args.write:
             changed = rewrite_status(spec, today)
