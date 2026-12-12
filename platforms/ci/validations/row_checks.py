@@ -63,7 +63,8 @@ COLUMNS = ("ID", "Task", "Files", "Proof of completion", "Covers", "Depends on",
            "Wave", "Item")
 STATUSES = ("todo", "doing", "blocked", "done", "cancelled")
 LEGACY = {"in-progress": "doing", "superseded": "cancelled"}  # row words of tables written before KIT-068
-SETTLED = {"doing", "blocked", "done", "cancelled"}
+TRACKED = "—"  # KIT-121: under sdd.row_status: github, the cell of a row whose state its issue holds
+SETTLED = {"doing", "blocked", "done", "cancelled", TRACKED}  # a TRACKED row is cut: its issue exists
 OPEN = {"todo", "doing"}
 COMPLEXITIES = ("Low", "Med", "High")
 MODELS = ("small", "mid", "top")
@@ -516,7 +517,9 @@ def rule_a(row: Row, cfg: Config | None = None) -> list:
     f = lambda cell, msg: Finding(LEVELS["a"], row.feat, row.task_id, cell, msg, "a")  # noqa: E731
     if len(row.cells) != len(row.header):
         return [f("row", f"has {len(row.cells)} cells, expected {len(row.header)}")]
-    checks = [("Status", lambda v: v in STATUSES, "one of " + "|".join(STATUSES)),
+    tracked = (getattr(row.cfg, "params", None) or {}).get("row_status") == "github"
+    states = STATUSES + ((TRACKED,) if tracked else ())
+    checks = [("Status", lambda v: v in states, "one of " + "|".join(states)),
               ("Complexity", lambda v: v in COMPLEXITIES, "one of " + "|".join(COMPLEXITIES)),
               ("Model", lambda v: v in MODELS, "one of " + "|".join(MODELS)),
               ("Wave", lambda v: re.fullmatch(r"\d+", v) is not None, "an integer"),

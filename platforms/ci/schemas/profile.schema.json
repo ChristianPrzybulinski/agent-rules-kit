@@ -158,6 +158,24 @@
           "default": "github",
           "x-read-by": "sdd"
         },
+        "row_status": {
+          "description": "table: a task row's Status cell is its state, kept by mark-done and sync-status --write; github: a row with an issue reads its state from GitHub (a merged PR or a closed issue is done), its cell is `—`, and only a row with no issue or a cancelled or superseded row keeps a word in its cell; nothing writes row states to the repository (KIT-121); read by spec_trace.py, row_checks.py",
+          "enum": [
+            "table",
+            "github"
+          ],
+          "default": "table",
+          "x-read-by": "sdd"
+        },
+        "matrix": {
+          "description": "repo: docs/spec/traceability.md is committed and spec_trace.py check fails when it is stale; artifact: the matrix is generated where it is read (spec_trace.py generate, or a CI artifact), is not committed and check does not read it (KIT-121); read by spec_trace.py",
+          "enum": [
+            "repo",
+            "artifact"
+          ],
+          "default": "repo",
+          "x-read-by": "sdd"
+        },
         "plan_sections": {
           "description": "The FEAT ## Plan subsections this project fills; Risks and Tests are always on; read by sdd-plan",
           "type": "array",
