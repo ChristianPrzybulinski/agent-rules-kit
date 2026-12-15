@@ -4,6 +4,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+### Fixed
+- KIT-073: `spec_trace.py` reads a FEAT's task-row Item cells from the first `| ID |` table that has an `Item` column, so an acceptance table above the task table (as `spec-feature.md` places it) no longer hides them from `sync-status` and `clear-row-status`.
+
 ## [18.7.0] - 2026-12-12
 
 ### Added

@@ -822,6 +822,30 @@ class SyncStatusTest(unittest.TestCase):
         self.assertEqual(trace.rewrite_frontmatter(untouched, None, TODAY).count(f'updated: "{TODAY}"'), 1)
 
 
+class TaskItemsTest(unittest.TestCase):
+    """The Item cells sync-status reads come from the first `| ID |` table with an `Item` column."""
+    LAYER = "unit"  # in-process: the table parser alone
+
+    # spec-feature.md's acceptance table: an `| ID |` table without `Item`, above the task table.
+    ACCEPTANCE = ("| ID | Given | When | Then | Test type | Proves |\n|---|---|---|---|---|---|\n"
+                  "| CA-1 | a row | it syncs | done | unit | T1 |\n")
+    TASKS = ("| ID | Task | Files | Status | Item |\n|---|---|---|---|---|\n"
+             "| T1 | first | `a/**` | todo | #11 |\n| T2 | second | `b/**` | todo | — |\n")
+
+    def test_an_acceptance_table_above_the_task_table_is_skipped(self):
+        body = f"## Acceptance\n\n{self.ACCEPTANCE}\n## Tasks\n\n{self.TASKS}"
+        self.assertEqual(trace.task_items(body), {"T1": "#11", "T2": "—"})
+
+    def test_a_task_table_that_comes_first_reads_as_before(self):
+        self.assertEqual(trace.task_items(f"{self.TASKS}\n{self.ACCEPTANCE}"), {"T1": "#11", "T2": "—"})
+
+    def test_no_id_table_with_an_item_column_reads_nothing(self):
+        no_item = "| ID | Task | Files |\n|---|---|---|\n| T1 | first | `a/**` |\n"
+        for body in (no_item, f"{self.ACCEPTANCE}\n{no_item}", ""):
+            with self.subTest(body=body):
+                self.assertEqual(trace.task_items(body), {})
+
+
 class SettingsTest(unittest.TestCase):
     def run_main(self, *argv):
         out, err = io.StringIO(), io.StringIO()
