@@ -377,12 +377,13 @@ def status_column(body):
 
 
 def task_items(body):
-    """{Tn: Item cell} of the task table (KIT-068), {} when it has no `Item` column."""
+    """{Tn: Item cell} of the task table (KIT-068): the first `| ID |` table with an `Item` column, so an `| ID |`
+    table without one above it (the acceptance table) is skipped; {} when no such table exists."""
     for line in body.splitlines():
         if line.startswith("| ID |"):
             header = row_cells(line)
             if "Item" not in header:
-                return {}
+                continue
             column = header.index("Item")
             return {tid: cells[column] for tid, row in task_rows(body).items()
                     if len(cells := row_cells(row)) > column}
