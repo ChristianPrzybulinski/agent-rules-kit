@@ -28,6 +28,6 @@ jobs:
       # request, the baseline that may only shrink (KIT-068). Add trace and rows to run spec_trace.py check and
       # row_checks.py too: checks: spec,trace,rows
       - name: Validate docs/spec with the kit's spec tools
-        uses: ChristianPrzybulinski/agent-rules-kit/platforms/ci/actions/spec-tools@25a271e50af36ccff72ee8dd6c2923fe423cc99d  # v17.0.0
+        uses: ChristianPrzybulinski/agent-rules-kit/platforms/ci/actions/spec-tools@9095a7c5b36c353d8085eb34a1b0878ad4555480  # v18.7.0
         with:
           checks: spec
