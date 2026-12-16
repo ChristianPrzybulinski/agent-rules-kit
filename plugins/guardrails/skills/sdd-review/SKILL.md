@@ -24,7 +24,7 @@ Scripts do the mechanical part; the model reads only what they flag. Resolve the
 
 - Task proofs: `RC feat-proofs --feat docs/spec/features/FEAT-nnn*.md --run --gates <gates.json> --cwd <folder>` (`--rows` per folder). Keep path/allowlist and stack failure/lint checks (`../review/references/delivery-steps.md`). Exit 1 blocks, 2 is a usage error, 3 means manual/evidence judgment is pending, never proof passed. Verify each pending item through its existing owner/reviewer approval path and record the approver, commit and result in Closure; absent approval blocks. Skipped rows are not executed proofs.
 - Stale text and trace: `TRACE lint docs/spec FEAT-nnn` — "Not verified" or an Audit still "Pending", `[PROPOSAL]` in Scope, `[HYPOTHESIS]` in Open questions or a done row, "until/once Tn" whose Tn is done, a Plan row count that differs from the table, a History bullet split by lines inserted inside it, and each listed REQ's proving test missing from its trace row.
-- Broad suite: apply `../review/references/delivery-steps.md` § Recorded results to reuse the last wave on `main`; otherwise run once on the closure commit. Do not re-run each REQ separately.
+- No broad suite: reuse a green record while its inputs are unchanged, naming its commit and limits (`../review/references/delivery-steps.md` § Recorded results); else run only what the gate selects. Full runs only for a test-infrastructure FEAT.
 
 ## 3. Judge what the scripts flagged
 
@@ -33,7 +33,7 @@ Scripts do the mechanical part; the model reads only what they flag. Resolve the
 - A trace gap: link the test in the journey or process step's `Proven by` (for a journey step that cites a process, in the cited process step), or correct the REQ's proving test.
 - Each REQ example and counterexample against an asserting test (`path:line`): the output is a list of missing-test rows, not a block on `validated`. The reading is fallible (1 of 3 spot checks was wrong in calibration), so grep each "untested" claim before filing its row.
 - Each REQ-NF: metric, target, measurement — the command, environment and measured value. A planned value never stands in for a measured one.
-- A touched journey's or process's `manual:` checks, by the person each names; the automated `Proven by` tests are in the broad suite.
+- A touched journey's or process's `manual:` checks, by the person each names; the automated `Proven by` tests are in § 2.
 - Under `sdd.passes`, a greybox block's acceptance is the owner's playtest, not captures: before `validate`, the owner plays the closure commit and the dated playtest line goes into History (`references/playtest.md`); a `retune` or `rule` outcome holds `validated`.
 
 ## 4. Decide the outcome
@@ -60,4 +60,4 @@ With `docs/spec/enablers/`, the record adds an Enablers row: `TRACE enablers doc
 - Never fix code here and never edit a REQ directly; never set `status` by hand: `TRACE validate` writes it with its History line, which `check_spec.py` requires.
 - A check that cannot run (no environment, no capture) is a closure row marked `not run: <why>`, and the FEAT does not validate on it.
 
-Done when: the task proofs, the lint and the broad-suite record are green on one `main` commit (stale ones corrected), each flagged item is fixed or filed, each REQ-NF is measured, the retro numbers are recorded, and either `validate` moved the status or each finding has its follow-up item.
+Done when: the task proofs, the lint and the changed-input checks are green on one `main` commit (stale ones corrected), each flagged item is fixed or filed, each REQ-NF is measured, the retro numbers are recorded, and either `validate` moved the status or each finding has its follow-up item.

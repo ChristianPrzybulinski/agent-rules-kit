@@ -140,8 +140,8 @@ Scope: [what this version adds or changes, on one line: REQ-F-000 (new) · REQ-F
 
 #### Closure
 <!-- written by sdd-review on main after the block's last row merges, before spec_trace.py validate: Main commit, rows
-     for the task proofs, the lint, the broad suite, each REQ-NF measurement and the missing-test rows filed, outcome,
-     retro -->
+     for the task proofs, the lint, the changed-input checks, each REQ-NF measurement and the missing-test rows filed,
+     outcome, retro -->
 
 ## Decisions
 <!-- one line per choice the spec did not fix, written when its task closes: YYYY-MM-DD T<n> (<PR>): chose X over Y because Z. New [DECISION] lines of this spec go here; Open questions keeps only open questions. The action log stays in the PR body. -->
