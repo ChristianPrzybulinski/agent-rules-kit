@@ -4,6 +4,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+## [18.8.0] - 2026-12-17
+
 ### Changed
 - `sdd-review`: a FEAT closure needs no complete-layer, full-coverage or broad-suite run and never blocks for lacking one. It reuses each green record whose inputs are unchanged since its commit, naming that commit and the record's limits, and runs only the checks the project's gate selects for inputs that changed, as its pull-request gates do; a complete run is needed only when the FEAT's own scope is the test infrastructure. The Closure's broad-suite row becomes a reused record, with its limits, or the changed-input checks (reference `closure-record.md`, template `spec-feature.md`; KIT-069 History amended). Why: a consumer's closures waited for a fresh full campaign (its server part about 1 h) whenever `main` moved, although its pull-request gates already run only what a change reaches. Owner decided in chat (2026-12-16): "mude isso, simplifique".
 
