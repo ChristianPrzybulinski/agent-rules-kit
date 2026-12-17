@@ -241,6 +241,7 @@ against `0855809`'s tool and pass after. Results are in the PR body.
   `test_maven_verify_narrowed_by_it_test_is_not_linted`.
 - 2026-11-22 amend (#435): validate requires the closure's outcome line and one check row with a measured Result; a placeholder closure (Stratics FEAT-147) no longer passes the start gate.
 - 2026-11-22 amend (#453): closure validation splits pipes outside backtick spans, counts only rows under the Shape check-table header, and refuses any `not run` Result with `outcome validated`; delivered and returned closures still allow it.
+- 2026-12-17 amend (#517): [DECISION] Owner, in chat on 2026-12-16 ("mude isso, simplifique"): `sdd-review` no longer takes the wave's broad-suite record on `main` (§ Change). A closure's evidence is the FEAT's row proofs and CA tests plus the checks the project's gate selects for changed inputs, reusing each green record whose inputs are unchanged and naming its commit and limits; a complete run only when the FEAT's own scope is the test infrastructure.
 
 ## Amendment — closure acceptance and typed proofs (2026-12-05)
 
