@@ -20,7 +20,7 @@ Main: 1a2b3c4 · 2026-11-20 · reviewer provider=claude tier=opus session=<id> �
 | Lint | `spec_trace.py lint docs/spec FEAT-109` | 8 stale items fixed (Not verified, Audit Pending, 3 `[PROPOSAL]` → folded into Scope, …) |
 | Trace | same lint | REQ-F-997: `HaircutRefundMigrationIT` linked in J-12 S4 |
 | Enablers | `spec_trace.py enablers docs/spec --feat FEAT-109`, `spec_trace.py check docs/spec` | `enablers: OK (3 enablers, 7 contracts)`; check OK |
-| Changed inputs | T4 gate `./mvnw -B -ntp verify -DskipITs` at 9f8e7d6, same inputs | pass (reused) |
+| Reused record | T4 gate `./mvnw verify -DskipITs` at 9f8e7d6, same inputs; limits: no ITs | pass |
 | REQ-NF-003 p95 latency ≤ 50 ms | measured 31 ms, `k6 run trade.js` on hml, 2026-11-20 | pass |
 | REQ clauses → tests | model reading, each "untested" grep-checked | 2 missing tests filed as T11, T12 |
 | J-12 S5 manual | owner, 2026-11-20 | pass |
