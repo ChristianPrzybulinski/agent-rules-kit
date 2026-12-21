@@ -24,7 +24,7 @@ One document for each feature, `features/FEAT-nnn.md`, holds the problem, scope,
 
 Ids are sequential, never change and are never used again: `FEAT-nnn`, `REQ-F-nnn` and `REQ-NF-nnn` for the rules inside a feature, `DEC-nnn` or the prefixes that `spec.md` `decision_kinds` declares.
 
-**A spec written with an earlier kit** may still hold `needs/`, `journeys/`, `processes/`, `enablers/`, `requirements/` and `debts/`. The validators read those records with every older check, and no skill creates a new one. To move: put each record into the feature that owns it, compare with `platform/ci/validations/spec_migrate.py` before deleting anything, then set `sdd.needs: false`. From then on `check_spec.py` fails any record in one of those folders.
+**A spec written with an earlier kit** may still hold `needs/`, `journeys/`, `processes/`, `enablers/`, `requirements/` and `debts/`. The validators read those records with every older check, and no skill creates a new one. To move: put what is still true from each record into the feature that owns it, then set `sdd.needs: false`. When the text must move unchanged, `platform/ci/validations/spec_migrate.py` proves that nothing was lost before the sources are deleted. From then on `check_spec.py` fails any record in one of those folders.
 
 ## The profile, `.ai-kit.yaml`
 

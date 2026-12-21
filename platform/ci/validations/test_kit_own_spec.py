@@ -53,12 +53,12 @@ class KitOwnFlowTest(unittest.TestCase):
         result = run(VALIDATIONS / "spec_trace.py", "check", self.spec_root())
         self.assertEqual(result.returncode, 0, result.stderr)
 
-    def test_the_old_records_stay_outside_spec_root(self):
-        spec = self.spec_root().resolve()
-        old = sorted((KIT / "docs" / "features").glob("KIT-*.md"))
-        self.assertGreater(len(old), 90)
-        for path in old:
-            self.assertNotIn(spec, path.resolve().parents, path)
+    def test_a_closed_id_is_never_used_again(self):
+        """KIT-122 removed the records KIT-001 to KIT-101; the code and the changelog still cite those ids."""
+        self.assertFalse((KIT / "docs" / "features").exists(), "a FEAT belongs in docs/spec/features/")
+        ids = sorted(int(path.stem.removeprefix("KIT-")) for path in (self.spec_root() / "features").glob("KIT-*.md"))
+        self.assertGreater(len(ids), 0)
+        self.assertGreater(ids[0], 101)
 
 
 if __name__ == "__main__":
