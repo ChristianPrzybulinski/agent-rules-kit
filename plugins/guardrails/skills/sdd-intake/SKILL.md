@@ -29,7 +29,7 @@ Resolve the project profile first (`../session/references/project-profile.md`): 
 
 ## 3. Validate and hand off
 
-- Run the spec validator (`CHECK_SPEC`; in this kit, `platforms/tools/check.sh --spec docs/spec`) and paste its literal output.
+- Run the spec validator (`CHECK_SPEC`; in this kit, `platform/tools/check.sh --spec docs/spec`) and paste its literal output.
 - Hand the NEED to `sdd-specify`, now or later; a recorded NEED may wait.
 
 ## 4. Route a finding where it is found

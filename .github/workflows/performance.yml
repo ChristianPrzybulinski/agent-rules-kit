@@ -27,4 +27,4 @@ jobs:
           python-version: '3.12'
       - run: pip install pyyaml jsonschema
       - name: the latency budgets, one test at a time
-        run: python3 -B platforms/tools/run_tests.py --layer performance --jobs 1 --durations 10
+        run: python3 -B platform/tools/run_tests.py --layer performance --jobs 1 --durations 10

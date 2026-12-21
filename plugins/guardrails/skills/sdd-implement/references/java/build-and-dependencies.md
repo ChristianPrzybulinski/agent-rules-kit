@@ -27,7 +27,7 @@ server/
 
 Inter-module dependency rule verified at build time (`maven-enforcer` `bannedDependencies` or ArchUnit in `domain`).
 
-## Standard plugins (parent POM — see `platforms/kits/java-maven/`)
+## Standard plugins (parent POM — see `platform/kits/java-maven/`)
 
 | Plugin | Role | Gate |
 |---|---|---|

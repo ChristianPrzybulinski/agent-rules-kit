@@ -1,5 +1,5 @@
 # The kit's own project profile (KIT-087 P1b): the kit uses the kit. Validated by
-# platforms/ci/schemas/profile.schema.json through platforms/tools/profile.py; check_kit.py fails when it does not
+# platform/ci/schemas/profile.schema.json through platform/tools/profile.py; check_kit.py fails when it does not
 # resolve. A key is set only where the kit differs from its default (its kind's preset, else the schema's; the
 # KitOwnProfile contract test holds it), and each value names its evidence. A key left out takes that default:
 # - changelog.mode stays file: the kit edits CHANGELOG.md directly and bump_version.py writes its release heading.
@@ -22,12 +22,12 @@ sdd:
   id_prefix: {feature: KIT}  # KIT-nnn, the numbering of docs/features/
 
 # Folder -> stack. The root is Markdown (docs/, the skills, rules and references under plugins/, README, CHANGELOG);
-# the tools, validators and the path-rule hook are Python (platforms/tools/*.py, platforms/ci/validations/*.py,
+# the tools, validators and the path-rule hook are Python (platform/tools/*.py, platform/ci/validations/*.py,
 # plugins/guardrails/hooks/path_rules.py).
 stacks:
   '.': docs
-  platforms/tools: python
-  platforms/ci: python
+  platform/tools: python
+  platform/ci: python
   plugins/guardrails/hooks: python
 
 # auto: ci.yml, gitleaks.yml and codeql.yml run on every pull request to main and every push to main (KIT-076), and

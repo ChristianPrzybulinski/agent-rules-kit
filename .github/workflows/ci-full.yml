@@ -1,7 +1,7 @@
 name: ci-full
 
 # KIT-077: the layers a pull request runs only in part or not at all. The whole integration layer, and the functional
-# layer (the kit synced into the consumer project kept in platforms/ci/fixtures/consumer/, then that project's own
+# layer (the kit synced into the consumer project kept in platform/ci/fixtures/consumer/, then that project's own
 # checks; the whole smoke.sh), on every push to main (the release commit included), nightly and on demand.
 # release.yml refuses a tag whose commit has no green ci-full run. No pull request runs it, so it is no required check.
 on:
@@ -35,7 +35,7 @@ jobs:
           python-version: '3.12'
       - run: pip install pyyaml jsonschema
       - name: install gdtoolkit (the Godot kit's pin; the GDScript tool tests fail instead of skipping under CI)
-        run: pip install -r platforms/kits/godot/requirements-gdtoolkit.txt
+        run: pip install -r platform/kits/godot/requirements-gdtoolkit.txt
       - name: install just and gitleaks (pinned, sha-256 checked; their tests fail instead of skipping under CI)
         env:
           JUST_VERSION: 1.58.0
@@ -57,7 +57,7 @@ jobs:
       - name: the whole integration layer
         env:
           SHARD: ${{ matrix.shard }}/3
-        run: python3 -B platforms/tools/run_tests.py --layer integration --shard "$SHARD" --durations 10
+        run: python3 -B platform/tools/run_tests.py --layer integration --shard "$SHARD" --durations 10
 
   functional:
     name: functional
@@ -97,4 +97,4 @@ jobs:
           "$RUNNER_TEMP/bin/claude" --version
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
       - name: the functional layer
-        run: python3 -B platforms/tools/run_tests.py --layer functional --durations 10
+        run: python3 -B platform/tools/run_tests.py --layer functional --durations 10

@@ -20,7 +20,7 @@ sources:
 
 - Suites `extends GdUnitTestSuite`; test files live under the project tests folder, named per project convention. Parameter: default pattern `*_test.gd`.
 - Instantiate pure classes with `.new()` and no scene; use the gdUnit4 scene runner only for integration tests of a `.tscn`.
-- Headless runs need `--ignoreHeadlessMode`; the exact CI command and the zero-executed-tests failure rule live in `platforms/kits/github/workflows/ci-godot.yml` - cite it, do not restate it.
+- Headless runs need `--ignoreHeadlessMode`; the exact CI command and the zero-executed-tests failure rule live in `platform/kits/github/workflows/ci-godot.yml` - cite it, do not restate it.
 - Parameter: the alternative runner is GUT, only when the project `AGENTS.md` says so.
 
 ## Policy and fixtures

@@ -49,7 +49,7 @@ Set `status: specified` and add `YYYY-MM-DD specify: described` to History. More
 
 ## 3. Validate
 
-Run the spec validator (`CHECK_SPEC`; in this kit, `platforms/tools/check.sh --spec docs/spec`) and paste its literal output.
+Run the spec validator (`CHECK_SPEC`; in this kit, `platform/tools/check.sh --spec docs/spec`) and paste its literal output.
 
 ## Rules
 

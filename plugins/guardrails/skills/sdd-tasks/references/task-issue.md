@@ -7,7 +7,7 @@ kind: detail
 
 ## GitHub: one FEAT, one issue
 
-- The issue title is `[FEAT-nnn] <FEAT title>` (use the project's feature prefix). Its body points to the FEAT and mirrors the approved table verbatim under `## Tasks` for issue-based gates; never create a task issue, bundle issue, sub-issue or separate FEAT card. The issue template remains at `platforms/kits/github/ISSUE_TEMPLATE/task.md` for installation compatibility.
+- The issue title is `[FEAT-nnn] <FEAT title>` (use the project's feature prefix). Its body points to the FEAT and mirrors the approved table verbatim under `## Tasks` for issue-based gates; never create a task issue, bundle issue, sub-issue or separate FEAT card. The issue template remains at `platform/kits/github/ISSUE_TEMPLATE/task.md` for installation compatibility.
 - Before creating, read the FEAT's `issue`, then its legacy `card`, then search the configured backlog for the exact FEAT id. Verify identity and repository; reuse the existing FEAT issue/card even if closed. Several competing FEAT issues require reconciliation, never another issue. A later approved version reuses and, if needed, reopens the same issue.
 - Save the qualified reference `OWNER/REPO#N` in `issue`; every GitHub row's `Item` names that same issue. If `card` remains for compatibility, it must name that issue's number. The issue and table are not separate backlogs.
 - The body names the outcome, Spec link, affected repositories, Files union, acceptance/closure proof and the copied task table. The FEAT file remains authoritative; cut/resync refreshes the mirror without independently editing row text. Keep the repository prefixes the scope gate requires in Files. Required protected-path labels are the union across its rows.

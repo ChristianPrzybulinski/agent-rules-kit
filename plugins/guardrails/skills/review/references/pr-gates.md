@@ -5,7 +5,7 @@ kind: detail
 
 # PR gates
 
-The no-model PR contract gates as a CI check or a local report: `platforms/ci/validations/pr_gates.py`, deployed by `platforms/kits/github/workflows/pr-contract.yml`. Reads through the GitHub REST API — `GH_TOKEN` must read the PR's repo, the backlog repo's issues and the head's checks (in CI a PAT; a PR repo's GITHUB_TOKEN cannot read the backlog's issues).
+The no-model PR contract gates as a CI check or a local report: `platform/ci/validations/pr_gates.py`, deployed by `platform/kits/github/workflows/pr-contract.yml`. Reads through the GitHub REST API — `GH_TOKEN` must read the PR's repo, the backlog repo's issues and the head's checks (in CI a PAT; a PR repo's GITHUB_TOKEN cannot read the backlog's issues).
 
 ## 1. Gates config
 

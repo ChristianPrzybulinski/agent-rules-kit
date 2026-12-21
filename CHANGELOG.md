@@ -4,6 +4,15 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+Next release: MAJOR (a layout change).
+
+### Changed
+- **Breaking (KIT-122):** the folder `platforms/` is now `platform/`, the name the review loop uses too; `ci/`, `kits/` and `tools/` keep their content and `platform/` is the only one of the two that holds files. Deprecated: `platforms` stays as a tracked link to `platform`, so an installed `~/.ai-kit/platforms/...` path keeps working after a refresh; a later major release removes it.
+  Migration: write `platform/` wherever a file names `~/.ai-kit/platforms/`, `$AI_KIT_DIR/platforms/` or `KIT/platforms/`, then run `platform/tools/sync-project.sh <repo>`, which rewrites the generated blocks and imports. In a workflow, change `agent-rules-kit/platforms/ci/actions/...@<sha>` to `platform/` together with the pin when it moves to this release: an older pin has only the old folder. On a Mac, run `platform/tools/bootstrap.sh` once, so the launchd job names the new path; `doctor.sh` warns until then.
+
+### Removed
+- `platform/kits/review-loop/`: how the loop is installed, run and operated is documented in its own repository, `dev-game-studio/review-loop`, which the kits index links.
+
 ## [18.8.0] - 2026-12-17
 
 ### Changed

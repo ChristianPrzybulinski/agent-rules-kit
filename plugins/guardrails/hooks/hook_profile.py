@@ -3,9 +3,9 @@
 resolver, cached per session.
 
 The hooks hard-coded `docs/spec/` and took every `.gd` file as Godot; they now read the project's profile
-(`.ai-kit.yaml`) through `platforms/tools/profile.py resolve --json`, the one resolver.
+(`.ai-kit.yaml`) through `platform/tools/profile.py resolve --json`, the one resolver.
 
-- Resolver: the first `platforms/tools/profile.py` of $AI_KIT_DIR, the kit checkout this plugin runs from, then
+- Resolver: the first `platform/tools/profile.py` of $AI_KIT_DIR, the kit checkout this plugin runs from, then
   ~/.ai-kit. It runs as its own process with `-S` (no site-packages: the resolver's fallback parser, which resolves
   the same view as pyyaml, at about a third of the start-up) and a timeout.
 - Cache: one file per session, $CLAUDE_PLUGIN_DATA/profile/<session_id>.json, maps the project root to the view and
@@ -27,7 +27,7 @@ import time
 from pathlib import Path
 
 PLUGIN = Path(__file__).resolve().parent.parent
-RESOLVER = Path("platforms") / "tools" / "profile.py"
+RESOLVER = Path("platform") / "tools" / "profile.py"
 FILES = (".ai-kit.yaml",)
 STATE = "profile"
 PRUNE_DAYS = 3

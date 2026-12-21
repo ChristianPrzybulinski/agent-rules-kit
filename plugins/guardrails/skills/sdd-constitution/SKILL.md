@@ -29,7 +29,7 @@ Read the README, repository structure and stack manifests. If `AGENTS.md`, `REVI
 
 ## 3. Initialize the spec
 
-After the constitution, run `"$KIT/platforms/kits/sdd/init-spec.sh" <repo>` before any spec file, then re-resolve: fresh defaults use `single-document.md`; existing/explicit split specs use the procedure below.
+After the constitution, run `"$KIT/platform/kits/sdd/init-spec.sh" <repo>` before any spec file, then re-resolve: fresh defaults use `single-document.md`; existing/explicit split specs use the procedure below.
 
 For `split`, the initializer selects `spec-index-game.md`, `spec-index-tooling.md` or `spec-index-business.md` by `project.kind`. Fill its `spec.md`: three-line vision, explicit out-of-scope and empty NEED/FEAT/REQ/DEC/DEBT indexes; tooling uses one paragraph without NEED/REQ indexes. Parameters belong only in `.ai-kit.yaml` (§ 4); `check_spec.py` rejects `sdd:` in `spec.md`. Create `needs/` and `requirements/{functional,non-functional}/` (not under `sdd.flow: feat-only`), `features/`, `decisions/` and `debts/`, and `enablers/` for bounded contexts or capabilities with shared contracts (usually business/game, not tooling); the folder enables enabler checks. Decision ids are `DEC-nnn`; when the project numbers decisions per kind, declare the kinds once in `spec.md` (`decision_kinds: {tech: TEC, product: PRD}`) and `check_spec.py` enforces kind and prefix.
 
@@ -46,7 +46,7 @@ Write the `sdd` section of the project's `.ai-kit.yaml` at the git top level (wi
 
 ## 5. Write the review criteria
 
-Copy the kit's `platforms/kits/github/REVIEW.md` to `REVIEW.md` at the repository root: the project's quality definition of done, read by every reviewer and by hosted Claude Code Review. Each criterion line ends with the rule, skill section or reference that holds it.
+Copy the kit's `platform/kits/github/REVIEW.md` to `REVIEW.md` at the repository root: the project's quality definition of done, read by every reviewer and by hosted Claude Code Review. Each criterion line ends with the rule, skill section or reference that holds it.
 
 - Remove each line a project gate already enforces (CI job, hook, PR gate script, linter, spec validator), and name that gate under "Do not report", so a reviewer spends no finding on it.
 - Add a project criterion only with the skill section or the project decision that holds its rule; a line with neither waits for one.
