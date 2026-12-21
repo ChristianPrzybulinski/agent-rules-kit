@@ -27,7 +27,7 @@ Resolve the project profile first (`../session/references/project-profile.md`): 
 
 ## 3. Hand off
 
-- `sdd.flow: full`: `sdd-specify <issue>`, now or later; a recorded request may wait.
+- `sdd.flow: full`: `sdd-specify <issue>`, now or later. Open choices are settled and rules approved in `sdd-clarify` before `sdd-plan` (`../sdd-constitution/references/single-document.md`).
 - `sdd.flow: feat-only`: `sdd-plan`, whose `record_when` decides whether the change gets a FEAT. No requirement ids and no triage.
 
 ## 4. Route a finding where it is found
@@ -41,13 +41,13 @@ A finding is a defect or gap that work turns up: an audit (`sdd-check all` inclu
 | product choice | the code and the spec disagree on what the actor experiences, or nothing states what the code does, and either could be right | one question to the product owner with a concrete example and a recommendation (`sdd-clarify` § 2); the answer becomes a fix row or a spec fix. A choice that needs more than one question, or is still unanswered when the session ends, becomes an issue that names the row or PR that takes its answer |
 | new capability | someone needs what no rule covers | an issue (§ 2) |
 
-- Fix row: the owning FEAT is the one whose rows' Files hold the path; when several do, the one with an open block first, else the most recently delivered; with no row holding it, the one that holds the violated rule. The report names the choice. A `planned`, `in-progress` or `validated` FEAT takes the row in its table (its open block with `## Versions`), with a History line naming the row and the defect; a `validated` one first goes back to `in-progress` through `TRACE status --write` once the row is open. Then the row check (`sdd-tasks` § 3, `sdd-check` C17) runs and `sdd-tasks FEAT-nnn resync` cuts the row. A FEAT or block not yet planned takes the row when `sdd-plan` plans it. A delivered FEAT takes it in its next version block, and code no FEAT owns in a new FEAT, both opened by `sdd-plan` § 1.
+- Fix row: the owning FEAT is the one whose rows' Files hold the path; when several do, the one with an open block first, else the most recently delivered; with no row holding it, the one that holds the violated rule. A `planned`, `in-progress` or `validated` FEAT takes the row in its table (its open block with `## Versions`), with a History line naming the row and the defect; a `validated` one first goes back to `in-progress` through `TRACE status --write` once the row is open. Then the row check (`sdd-tasks` § 3, `sdd-check` C17) runs and `sdd-tasks FEAT-nnn resync` cuts the row. A FEAT or block not yet planned takes the row when `sdd-plan` plans it. A delivered FEAT takes it in its next version block, and code no FEAT owns in a new FEAT, both opened by `sdd-plan` § 1.
 - With `sdd.flow: feat-only` a fix is its own PR, with a FEAT only when `record_when` asks for one.
 - The report that found it (the audit, the closure, the release PR, the `investigate` report) names each finding's route and the row, PR, question or issue that took it.
 
 ## Rules
 
 - Never change the meaning of the quoted request, and write no rule, FEAT, decision or task row in §§ 1–3.
-- A finding costs no issue unless its type says so: its finder already judged it with evidence.
+- A finding costs no issue unless its type says so.
 
 Done when: the request is one issue (or note) with its verbatim text, or sits in the FEAT that this change writes, and its next step is named; or each finding names its route and what took it.

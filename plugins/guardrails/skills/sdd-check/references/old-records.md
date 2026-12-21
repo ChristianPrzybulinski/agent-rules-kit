@@ -22,6 +22,6 @@ Load this only when `<spec_root>` still holds files in `needs/`, `journeys/`, `p
 - `trace=`: `TRACE check <spec_root> 2>&1`, whenever journeys, processes or enablers exist. Each failure line is one `high` finding; without it, `high | trace check not run`. A step's `—` in `Implemented by` or `Proven by` is accepted while an open NEED lists its journey or process. A step that cites `PROC-nnn` or `PROC-nnn S<a>–S<b>` is checked through that process; "as in J-nn" without its own links is a finding.
 - `enablers=`: `TRACE enablers <spec_root> --feat FEAT-nnn 2>&1` (no `--feat` for `all`), with enablers. Each `C18`/`C19` line is one finding of its printed severity; the exit code is not the verdict. The same error from `check` and `enablers` counts once. Without it, `high | enabler check not run`.
 - `governance=`: `TRACE governance <spec_root> --feat FEAT-nnn 2>&1`, with enablers and debts. Judge each `C25` line by its trigger; a missing output or a `FAIL:` line is `high | debt check not run`.
-- `similar=` also prints C21 and C22 lines (`duplicates.md`).
+- `similar=` also prints C21 and C22 lines (`duplicates.md`); with processes or enablers its missing output is high.
 
 An amended record follows the change in the same PR: a journey or process step names the row and the test that build it, a changed contract updates its ENB row and its consumer's, a paid DEBT is closed, and `TRACE generate` rewrites `traceability.md` where the project keeps it.

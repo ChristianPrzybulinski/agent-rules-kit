@@ -30,16 +30,16 @@ The system must show the last confirmed state, when a newer one is pending, for 
 - Counterexample: showing B before it is confirmed.
 ````
 
-- The record ends at the next heading of the same or a shallower level; headings inside it are deeper.
+- The record ends at the next heading of the same or a shallower level.
 - The FEAT's `requirements` lists the id and the record's `features` lists the FEAT. Ids are unique across files and records, and never reused.
-- Status is the record's own (`proposed` → `approved` → `retired`): it never follows the FEAT's. A retired record stays, with its reason.
+- Status (`proposed` → `approved` → `retired`) is the record's own, never the FEAT's. A retired record stays, with its reason.
 - Link to a rule by its heading: `features/FEAT-001.md#req-f-001`.
 - A rule several features use lives in the FEAT that owns it; its `features` lists each of them and each lists it back. A rule with no owner feature that binds the whole project is an ADR.
-- The kinds `decision`, `need`, `process`, `debt` and `enabler` are read too, so a migrated record keeps its id. New content does not use them.
+- The kinds `decision`, `process`, `debt` and `enabler` are read too, so a migrated record keeps its id; new content does not use them. A NEED is never embedded (`needs: false` refuses it): what is still true goes into the FEAT's Problem, Scope or Decisions, and one with no FEAT becomes an issue.
 
 ## Migration
 
-For a spec that still holds one file per record. It needs the owner's authorization; a passing parser does not prove that the meaning survived.
+For a spec with one file per record. It needs the owner's authorization; a passing parser does not prove the meaning survived.
 
 1. Inventory the sources and the commit: active rules with their values and exceptions, scenarios, choices with their approvals and refused alternatives, open questions, retired ids, inbound links. Read each source before moving it.
 2. Write the FEAT as one coherent text. Where records amended each other, carry the rule in force, not both versions. Keep real uncertainty marked; moving text approves nothing. Where rules overlap, name the one scope that applies.

@@ -5,7 +5,7 @@ kind: detail
 
 # Duplicates (C20, C23, C24)
 
-One rule and one use case each live in one place. The calling session pastes `TRACE similar <spec_root> 2>&1` as `similar=`: read-only, the whole spec at once, one line per pair or collision, then `similar: N findings (C21, C24), M candidates (C20, C22, C23); …`. Its C21 and C22 lines concern enabler and process files: `old-records.md`.
+One rule and one use case each live in one place. The calling session pastes `TRACE similar <spec_root> 2>&1` as `similar=`: read-only, the whole spec at once, one line per pair or collision, then `similar: N findings (C21, C24), M candidates (C20, C22, C23); …`. Missing output is high with `## Versions`, otherwise a note. `feat-only` excludes C20 and C24. C21 and C22 lines: `old-records.md`.
 
 Words compare after one normalization: case, claim tags, punctuation, stop words and word order are ignored; `not` and `no` count. Retired rules and cancelled FEATs take no part, and an unfilled template statement compares by its title only. A file the tool cannot load is skipped; `check_spec.py` reports it.
 
