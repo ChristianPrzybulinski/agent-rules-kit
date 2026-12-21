@@ -5,7 +5,7 @@
 - [ ] The required checks `ci`, `workflow-lint`, `gitleaks`, `codeql (python)`, `codeql (actions)` and `CodeQL` (code scanning results) are green on this head; the merge also needs an independent review READY (KIT-076)
 - [ ] `python3 platform/tools/gen_index.py` run if a skill, rule, template, agent, eval or hook changed (plugin `INDEX.md` files are generated)
 - [ ] `CHANGELOG.md` updated (visible change)
-- [ ] A `docs/features/KIT-NNN` record and its `kit-feature` issue exist only if this PR changes a hook, `plugins/guardrails/AGENTS.md`, plugin structure or manifests, a check, gate or script behavior, or adds or removes a skill; otherwise the PR body says why
+- [ ] A `docs/spec/features/KIT-NNN.md` record and its `kit-feature` issue exist only if this PR changes a hook, `plugins/guardrails/AGENTS.md`, plugin structure or manifests, a check, gate or script behavior, or adds or removes a skill; otherwise the PR body says why
 - [ ] No folder or install destination changed (10.x layout frozen; see docs/design.md "Layout stability"); if one did, this PR is MAJOR with a deprecation note and a doctor.sh migration
 - [ ] `VERSION` bumped per SemVer if this is a release
 

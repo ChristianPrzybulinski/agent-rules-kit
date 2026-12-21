@@ -1,6 +1,6 @@
 """The kit runs its own FEAT-only flow (KIT-101): its .ai-kit.yaml is `project.kind: tooling` with `sdd.flow:
 feat-only`, the `KIT` id prefix and `spec_root: docs/spec`; that spec validates with both validators, and the KIT
-records written before the flow (docs/features/) stay outside spec_root, so no validator reads them."""
+records written before the flow (KIT-001 to KIT-101) left the tree with KIT-122."""
 import json
 import os
 import subprocess

@@ -166,8 +166,7 @@ class CheckKitReadmesTest(unittest.TestCase):
 
 class NoVendoringToolTest(unittest.TestCase):
     """KIT-083: the kit vendors no third-party skill (the lock held no entry since KIT-070 removed `grilling`), so it
-    ships no vendoring tool, lock or lock schema, and no file names them; the CHANGELOG and the KIT records keep the
-    history."""
+    ships no vendoring tool, lock or lock schema, and no file names them; the CHANGELOG keeps the history."""
     LAYER = "contract"  # the kit's own files, read in-process
 
     GONE = ("platform/tools/vendor.sh", "platform/kits/third-party", "platform/ci/schemas/skills-lock.schema.json")
@@ -183,7 +182,7 @@ class NoVendoringToolTest(unittest.TestCase):
         named = []
         for path in files:
             rel = path.relative_to(KIT).as_posix()
-            if "__pycache__" in path.parts or path == Path(__file__).resolve() or re.match(r"docs/features/KIT-", rel):
+            if "__pycache__" in path.parts or path == Path(__file__).resolve():
                 continue
             text = path.read_bytes().decode("utf-8", errors="replace")
             named += [f"{rel}: {name}" for name in self.NAMES if name in text]

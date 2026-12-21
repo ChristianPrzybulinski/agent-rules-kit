@@ -68,7 +68,7 @@ class Selection(unittest.TestCase):
         self.assertEqual(ids(picked), ["test_d.Review.test_one"])
 
     def test_a_change_no_test_covers_runs_no_integration_test(self):
-        for changed in (["docs/features/KIT-077.md"], ["CHANGELOG.md", ".github/CONTRIBUTING.md"], []):
+        for changed in (["docs/spec/features/KIT-102.md"], ["CHANGELOG.md", ".github/CONTRIBUTING.md"], []):
             with self.subTest(changed=changed):
                 self.assertEqual(ids(rt.select(SUITE, {"integration"}, changed)), [])
 
