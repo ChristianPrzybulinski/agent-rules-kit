@@ -1,23 +1,16 @@
 ---
 project: "agent-rules-kit"
 version: "1.0.0"
-updated: "2026-12-05"
+updated: "2026-12-21"
 # No sdd: block. The kit's process parameters come from its .ai-kit.yaml: project.kind: tooling gives the FEAT-only
 # flow (profile.schema.json, x-presets), and a key written here would override that preset (KIT-100).
 ---
 
 # agent-rules-kit — Specification
 
-Index of the kit's own FEAT-only flow (`sdd.flow: feat-only`, KIT-101): no NEED, no REQ and no journey. The kit's
-rules, skills, templates and tools are its spec; each FEAT under `features/` (`KIT-nnn.md`, template
-`spec-feature-lite.md`) records one big change as `../features/README.md` defines it, with its acceptance criteria
-and their proof commands, and its status follows its PR (`spec_trace.py sync-status`). The records up to KIT-101 stay
-in `../features/` in their own format. Classify claims: `[FACT]` `[DECISION]` `[PROPOSAL]` `[HYPOTHESIS]`
-`[BLOCKER]`.
+The kit is the shared set of rules, skills, templates, checks and tools that AI coding agents load. Its skills, rules and tools are its specification; a file here records one big change, as [`.github/CONTRIBUTING.md`](../../.github/CONTRIBUTING.md) § Adding content defines it, in one document from the template `spec-feature-lite.md`. The status follows its pull request (`spec_trace.py sync-status`).
 
-<!-- Copied from plugins/guardrails/templates/spec-index-tooling.md (KIT-101). Register
-     (plugins/guardrails/skills/sdd-constitution/references/sdd-process.md, Register): one paragraph on what the tool
-     is, then the indexes. -->
+Records KIT-001 to KIT-101 are closed and left the tree. A citation of one in the code or the changelog resolves in the git history: `git show v18.8.0:docs/features/`.
 
 ## Features
 
@@ -37,12 +30,8 @@ in `../features/` in their own format. Classify claims: `[FACT]` `[DECISION]` `[
 | [KIT-115](features/KIT-115.md) | Warn on sibling task rows and on edges inside a set | delivered | #430 |
 | [KIT-116](features/KIT-116.md) | A row that adds an enabler consumer lists both ENB files | delivered | #437 |
 | [KIT-117](features/KIT-117.md) | Require an evidenced why chain on fix and improvement PRs, checked as a WARN | delivered | #455 |
-| [KIT-118](features/KIT-118.md) | Bound instruction growth and load only the applicable workflow | delivered | — |
-| [KIT-119](features/KIT-119.md) | Keep each feature in one canonical document | proposed | — |
-| [KIT-120](features/KIT-120.md) | Correct skill permission contracts for Claude and Codex | in-progress | #488 |
-| [KIT-121](features/KIT-121.md) | Read task row state from GitHub and keep the matrix out of the repository | in-progress | #507 |
-
-## Decisions
-
-| ID | Title | Status |
-|---|---|---|
+| [KIT-118](features/KIT-118.md) | Bound instruction growth and load only the applicable workflow | delivered | #485 |
+| [KIT-119](features/KIT-119.md) | Keep each feature in one canonical document | delivered | #489 |
+| [KIT-120](features/KIT-120.md) | Correct skill permission contracts for Claude and Codex | delivered | #488 |
+| [KIT-121](features/KIT-121.md) | Read task row state from GitHub and keep the matrix out of the repository | delivered | #507 |
+| [KIT-122](features/KIT-122.md) | One document for each feature, one platform folder, no retired records | planned | — |
