@@ -36,7 +36,7 @@ For whoever merges a FEAT's or a batch's PRs (an orchestrator, an architect or t
 ## Batch review
 
 - After a wave or batch merges, one reviewer pass across its PRs together: duplicated helpers, names or constants that drifted between rows, decisions that contradict each other, and dead code (a function, branch, flag or parameter no caller reaches).
-- Nits deferred from single-PR verdicts land here, once, as one fix row or a `DEBT-nnn`.
+- Nits deferred from single-PR verdicts land here, once, as one fix row, a Debt line or an issue.
 
 ## Planned versus measured evidence
 
@@ -47,4 +47,4 @@ For whoever merges a FEAT's or a batch's PRs (an orchestrator, an architect or t
 
 - `owner_approvals` (`sdd:` parameter, default `[decision]`) lists change kinds only the owner approves; the coordinator never merges one on a reviewer's READY alone, even under owner-review autonomy.
 
-Done when: every blocker carries its class and owner, `main` is green after each wave, every conflict merge kept both sides with the net-change check recorded, and the batch review's findings are rows, DEBTs or closed.
+Done when: every blocker carries its class and owner, `main` is green after each wave, every conflict merge kept both sides with the net-change check recorded, and the batch review's findings are rows, debts, issues or closed.

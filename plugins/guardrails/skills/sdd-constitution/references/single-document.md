@@ -1,46 +1,45 @@
 ---
-description: Canonical FEAT workflow, local decisions, shared architecture and optional artifacts when sdd.documents is single.
+description: What one FEAT document holds, what gets a file of its own, and how the records of an older spec are kept until they move.
 kind: detail
 ---
 
-# Single-document features
+# One document per feature
 
-Resolve `sdd.documents` before the artifact-per-file instructions. `single` uses `../../../templates/spec-feature-single.md`; `split` keeps the existing templates and workflow. `documents` controls storage; `flow` controls execution. Fresh init defaults to `single` with `feat-only`, no NEEDs or journeys; an existing project changes only by an explicit migration. A `full` project may use `single` and retain task tables, versions, row proofs and closure gates. Embedded records and migration: `embedded-records.md`.
+A FEAT is one use case, one actor and one goal, for the project's life. Everything about it is in `docs/spec/features/FEAT-nnn.md`: a session reads that file and the architecture decisions it cites, nothing else. Templates: `../../../templates/spec-feature.md`; `../../../templates/spec-feature-lite.md` under `sdd.flow: feat-only`.
 
-## Canonical content
+## What the FEAT holds
 
-One FEAT owns one actor and goal across deliveries. Write an integrated specification: problem and scope; current observable rules with examples and counterexamples; local decisions with reasons, alternatives and provenance; a plan/tasks when execution needs them; evidence and history. Keep functional rules in product language and technical design in Plan. A section carries each fact once; links replace repeated text. Do not paste every old template into the FEAT or add empty process sections for ceremony.
+| Section | Holds | Written by |
+|---|---|---|
+| Problem | the request, quoted where its wording matters, with its source and date; the outcome; the Situations | `sdd-specify` |
+| Scope | the use case, what changes, what is out and where it goes, constraints | `sdd-specify` |
+| Rules and scenarios | one embedded record per functional or non-functional requirement (`embedded-records.md`), each with examples and counterexamples; a flow of several steps is a numbered scenario that cites its rules | `sdd-clarify` |
+| Acceptance criteria | one row per proof, each naming the rule it proves | `sdd-plan` |
+| Decisions | each choice that matters to this feature: why, the alternative refused, who approved it and when, what reopens it | the step that makes it |
+| Plan, Tasks | the design, and the rows when the flow keeps a task table | `sdd-plan`, `sdd-tasks` |
+| Debt | each accepted shortcut: its cost, its trigger, the proof that pays it | `sdd-implement`, `sdd-review` |
+| Closure, History | measured results, and one dated line per change | `sdd-review`, every step |
 
-Current behavior, scenarios and local decisions remain maintained after delivery. Delivered plans, task proofs, approvals and release evidence are dated history; a later delivery does not rewrite them. Record each changed rule's reason and previous meaning. Keep unanswered questions and hypotheses visibly unresolved. An approval belongs to the exact choice or rule it approved: FEAT delivery never approves an embedded requirement or decision automatically.
+- Current rules, scenarios and decisions are kept true after delivery; a delivered plan, its proofs and its approvals are dated history that a later delivery never rewrites.
+- State each fact once. Omit an empty section. An approval covers the exact rule or choice approved: a delivered FEAT approves nothing by itself.
+- With `feat-only` there are no requirement records: the acceptance criteria hold the rules, each with the command that proves it.
 
-## Routes by skill
+## What gets its own place
 
-These routes replace document placement and named exceptions only; retain each skill’s other procedures, approvals and gates.
-
-| Route | Single-document procedure |
+| Content | Place |
 |---|---|
-| Constitution | Keep `spec.md` as the project overview, glossary and architecture map. Create `features/`; create `decisions/` only for the first macro decision and other optional folders only for a demonstrated shared purpose. Keep project setup, profile validation and review criteria. Do not migrate an existing corpus during initialization. |
-| Intake | Capture the request, date, source and evidence in the owning FEAT or its issue; no mandatory NEED. Reuse the existing actor/goal before creating a FEAT. Apply the `sdd-plan` recording threshold before creating a FEAT: under `feat-only`/`record_when: big-change`, a small change stays in its PR/changelog, linking its owning rule when one exists. An explicitly retained NEED remains supported, not a second copy of the problem. |
-| Specify | `feat-only` goes directly to `sdd-plan`'s recording gate; full flow applies type, priority, pillar and scope reasoning in the FEAT Problem/Scope; preserve the original request as provenance, not a compulsory Triage/Refinement form. A refused or deferred request records why in its issue or History. Facts are investigated before asking the owner. |
-| Clarify | Write observable rules and scenarios in the FEAT. Give each rule a stable heading; use embedded REQs when traceability requires IDs, preserving one rule per REQ and its independent status. Reuse shared rules by linking their canonical section. Retain `sdd-clarify` § 2 question and wait discipline; record answers and approval provenance locally. Run functional checks on these sections without requiring NEED state. |
-| Plan | Require settled scope and approved rules, then write the same FEAT's Plan; do not create a second delivery document. Apply the design/contract/test standards of `sdd-plan` §§ 4–6. With `full`, retain configured Plan sections, version scopes and task limits. With `feat-only`, use only the useful plan sections, always Tests and Risks. Run the full spec check before planned; preserve status derivation. |
-| Check | Read the FEAT's Problem as the request, its rules as requirements and its local choices as decisions. Apply the same contradiction, coverage, glossary, register, provenance, dependency and proof checks. C1/C8 map rule → scenario → proof, including embedded REQs; C7 accepts local rationale/alternatives and requires an ADR only for macro architecture. Apply journey/ENB/version/row checks only when those structures exist; do not demand them because a folder could exist. |
-| Tasks | With `task_table: false`, the FEAT's one issue/PR is the item. Otherwise use `sdd-tasks` sizing, dependencies, Files, Proof and row checks in this FEAT and reuse its canonical issue. No new NEED is required for a fix: cite the finding and violated rule. Legacy TASK/issue sources remain authoritative until explicitly migrated; `tracker: none` keeps its existing TASK mode. |
-| Implement | Run the existing test/review cycle against the FEAT's rules, scenarios and plan. With no task table, the FEAT Scope and acceptance proofs supply the row's Files and Proof. Record a new local choice in Decisions, local debt in Debt, evidence in History/Closure. Update ENB contracts only where they exist and are touched. |
-| Review | For `feat-only`, review of the one PR closes the delivery and `TRACE sync-status` derives its state. For `full`, keep `sdd-review` closure and proof gates; inspect embedded rules like standalone REQs. An accepted gap follows the Debt rule below. Missing proofs remain unverified, regardless of layout. |
-| Release | Keep the configured acceptance, rollback and release gates. Route feedback to the existing FEAT (new delivery/version when needed), or one new FEAT for a new actor/goal; no automatic child NEED. Flag expiry is local debt unless it spans features. |
-| Spike | Keep the non-merging prototype lane. Its report stays in the issue/collaboration folder; the owning FEAT links the evidence and records a local choice. Only a macro architecture choice becomes an ADR; an investigation does not itself create another specification. |
+| a rule several features use | the FEAT that owns it, as one record whose `features` lists them all; the others list its id and link its heading. No second copy and no separate file |
+| an architecture decision that binds several features (a boundary, a platform, the security model, a contract policy, a quality target no single feature owns) | an ADR in `docs/spec/decisions/`, from `../../../templates/spec-decision.md` |
+| a new request, an unanswered product choice, a debt several features share | one GitHub issue (`tracker: none`: a note in the project's collaboration folder) |
+| an operating routine (a runbook, a scheduled scan) | a page in `docs/guide/` |
+| a component's boundary and the contracts it shares | one row of `spec.md` § Architecture, and the schema or code itself |
 
-For `feat-only` without tasks, `../../sdd-implement/references/feat-only.md` owns delivery/closure; full flow retains row evidence and acceptance closure.
+## Old records
 
-## Decisions, enablers and debt
+A spec written with an earlier kit may still hold `needs/`, `journeys/`, `processes/`, `enablers/`, `requirements/`, `debts/` or `progress/`. They stay valid and the tools still read them, but no step creates one.
 
-- Local decisions belong in the FEAT even when another feature references them. Record the choice, why, meaningful alternatives, consequences, approval source/date and what would reopen it. A reused rule needs one canonical heading and links; reuse alone is not an ADR criterion.
-- A separate ADR is for a project-wide architecture commitment: boundaries, platform/runtime, security model or contract policy across components. Use `decisions/` and existing `decision_kinds`/prefixes; do not rename all existing decisions. Preserve rejected options and approval corrections. A product policy stays in its owning spec, not an ADR merely to give it an ID.
-- An ENB exists only for shared component ownership, dependencies and provided/required contracts. Its aggregate/quality rows reference the owning rules rather than restating feature policy. A capability implemented for one feature alone needs no ENB. Keep existing ENB links and contract validation until explicitly migrated.
-- Debt local to a FEAT lives in its Debt section: reason, concrete cost, owner, trigger, repayment proof and state. Cross-feature debt gets one shared issue referenced by each affected FEAT (without a tracker, one shared debt record). Retain existing DEBT IDs and links until migrated. Accepting debt records who accepted it and why; no automatic ADR for a local shortcut.
-- Journeys and processes are optional, separate only for a genuinely cross-feature flow whose ordering/states add value. A local flow is the FEAT's scenarios; do not generate a PROC just because it has branches. Preserve any already referenced flow until its references and proofs migrate.
-
-## Verification
-
-Run `CHECK_SPEC` and the project's enabled trace/row checks, preserving required acceptance and independent review. Validate embedded records with their own schemas and cross-links, not merely Markdown syntax. Check each active rule's positive and negative scenario and proof; compare semantics and provenance before removing a source (`embedded-records.md`). A passing parser cannot prove semantic equivalence.
+- New content goes to the places above, also in such a project.
+- Edit an old record in place when the work changes what it states, with a History line. Keep its links true: a REQ and its FEATs list each other; a journey or process step names the row and the test that now build it (`TRACE check` names a missing cell); a changed contract updates its ENB row in the same PR (`TRACE enablers`); the PR that pays a DEBT closes it.
+- An open NEED is worked as an issue is: its text moves into the FEAT's Problem and its own status follows `TRACE deliver`.
+- `sdd-check` reads `old-records.md` for them.
+- To retire them, migrate with `embedded-records.md` § Migration, delete the folders and set `sdd.needs: false`: `check_spec.py` then fails when one comes back.

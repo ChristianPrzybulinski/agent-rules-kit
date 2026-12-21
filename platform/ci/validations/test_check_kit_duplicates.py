@@ -1,4 +1,4 @@
-"""Paragraph duplication exempts only one template's kind variants (KIT-089, #442)."""
+"""A paragraph repeated across the kit's Markdown files warns (#442)."""
 import shutil
 import subprocess
 import sys
@@ -12,7 +12,6 @@ COVERS = ("platform/ci/validations/check_kit.py",)
 KIT = Path(__file__).resolve().parents[3]
 CHECK_KIT = "platform/ci/validations/check_kit.py"
 PLUGIN = "plugins/guardrails"
-VARIANTS = tuple(f"templates/spec-index-{kind}.md" for kind in ("business", "game", "tooling"))
 PARAGRAPH = "A fixture paragraph shared across these files to exercise the duplication warning. " * 2
 
 
@@ -50,53 +49,26 @@ class CheckKitDuplicatesTest(unittest.TestCase):
         self.assertIn("check:", output)
         return [line for line in output.splitlines() if "duplicated from" in line]
 
-    def test_two_kind_variants_do_not_warn(self):
-        for path in VARIANTS[:2]:
+    def test_a_paragraph_copied_into_another_template_warns(self):
+        """KIT-122: one spec-index template, so no template is exempt any more."""
+        for path in ("templates/spec-index.md", "templates/spec-feature.md"):
             self.append(path)
-        self.assertEqual(self.duplicates(), [])
-
-    def test_all_kind_variants_do_not_warn(self):
-        for path in VARIANTS:
-            self.append(path)
-        self.assertEqual(self.duplicates(), [])
-
-    def test_the_same_paragraph_twice_in_one_variant_warns(self):
-        """A copy pasted twice into one variant is not a variant-to-variant share: it still warns."""
-        self.append(VARIANTS[1])
-        self.append(VARIANTS[1])
         warnings = self.duplicates()
         self.assertEqual(len(warnings), 1, warnings)
-        self.assertIn("spec-index-game.md", warnings[0])
+        self.assertIn("spec-index.md: paragraph duplicated from plugins/guardrails/templates/spec-feature.md",
+                      warnings[0])
 
-    def test_a_future_spec_index_name_is_not_a_kind_variant(self):
-        for path in (VARIANTS[0], "templates/spec-index-extra.md"):
-            self.append(path)
-        self.assertEqual(len(self.duplicates()), 1)
-
-    def test_copy_in_another_template_warns_before_or_after_variants(self):
-        for other in ("templates/other.md", "templates/z-other.md"):
-            with self.subTest(other=other):
-                paragraph = PARAGRAPH + other
-                for path in VARIANTS[:2]:
-                    self.append(path, paragraph)
-                self.append(other, paragraph)
-                warnings = self.duplicates()
-                self.assertTrue(any(f"{PLUGIN}/{other}" in line for line in warnings), warnings)
+    def test_the_same_paragraph_twice_in_one_file_warns(self):
+        self.append("templates/spec-index.md")
+        self.append("templates/spec-index.md")
+        warnings = self.duplicates()
+        self.assertEqual(len(warnings), 1, warnings)
 
     def test_copy_in_a_skill_warns(self):
-        for path in VARIANTS[:2]:
-            self.append(path)
-        skill = "skills/sdd-implement/SKILL.md"
+        template, skill = "templates/spec-index.md", "skills/sdd-implement/SKILL.md"
+        self.append(template)
         self.append(skill)
-        warnings = self.duplicates()
-        self.assertIn(f"WARN: {PLUGIN}/{VARIANTS[0]}: paragraph duplicated from {PLUGIN}/{skill}", warnings)
-        self.assertIn(f"WARN: {PLUGIN}/{VARIANTS[1]}: paragraph duplicated from {PLUGIN}/{skill}", warnings)
-
-    def test_unrelated_template_variants_still_warn(self):
-        first, second = "templates/spec-other-business.md", "templates/spec-other-game.md"
-        for path in (first, second):
-            self.append(path)
-        self.assertIn(f"WARN: {PLUGIN}/{second}: paragraph duplicated from {PLUGIN}/{first}", self.duplicates())
+        self.assertIn(f"WARN: {PLUGIN}/{template}: paragraph duplicated from {PLUGIN}/{skill}", self.duplicates())
 
     def test_paragraph_threshold_stays_at_120_characters(self):
         for length in (119, 120):

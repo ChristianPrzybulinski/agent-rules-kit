@@ -7,19 +7,13 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import spec_trace as trace
-from test_check_spec import FEAT, REQ, CHECK_SPEC, SCHEMAS
+from test_check_spec import FEAT, REQ, CHECK_SPEC, SCHEMAS, embedded
 
 LAYER = "integration"
 COVERS = ("platform/ci/validations/check_spec.py", "platform/ci/validations/spec_trace.py",
-          "platform/ci/validations/spec_records.py")
+          "platform/ci/validations/spec_records.py", "plugins/guardrails/templates/spec-feature.md")
 
-
-def embedded(text: str, kind: str) -> str:
-    metadata, body = text.split("---", 2)[1:]
-    lines = body.strip().splitlines()
-    heading = lines.pop(0).removeprefix("# ")
-    body = "\n".join("##" + line if line.startswith("#") else line for line in lines)
-    return f"\n### {heading}\n\n```spec-record\nrecord: {kind}\n{metadata.lstrip()}```\n{body}\n"
+TEMPLATE = CHECK_SPEC.parents[3] / "plugins" / "guardrails" / "templates" / "spec-feature.md"
 
 
 class SingleDocumentTest(unittest.TestCase):
@@ -44,6 +38,27 @@ class SingleDocumentTest(unittest.TestCase):
         spec = trace.load(self.spec)
         self.assertIn("[REQ-F-001](features/FEAT-001.md#req-f-001)", trace.render_matrix(spec))
         self.assertEqual(trace.symmetry_errors(spec), [])
+
+    def test_the_feature_template_validates_with_its_embedded_rule(self) -> None:
+        """KIT-122: a session copies spec-feature.md; its example record and its links hold as they are."""
+        self.path.unlink()
+        self.path.with_name("FEAT-000.md").write_text(TEMPLATE.read_text(encoding="utf-8").replace(
+            "YYYY-MM-DD", "2026-12-21"), encoding="utf-8")
+        result = self.check_spec()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("2 artifacts", result.stdout)
+
+    def test_a_rule_two_features_share_stays_one_record(self) -> None:
+        """KIT-122: no project-wide host is needed; the FEAT that owns the rule holds it and the others list its id."""
+        shared = self.requirement.replace("features: [FEAT-001]", "features: [FEAT-001, FEAT-002]")
+        self.path.write_text(self.feature + "\n## Rules\n" + embedded(shared, "requirement"), encoding="utf-8")
+        other = self.path.with_name("FEAT-002.md")
+        other.write_text(FEAT.format(fid="FEAT-002", reqs="REQ-F-001"), encoding="utf-8")
+        result = self.check_spec()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(trace.symmetry_errors(trace.load(self.spec)), [])
+        other.write_text(FEAT.format(fid="FEAT-002", reqs=""), encoding="utf-8")
+        self.assertIn("FEAT-002 requirements does not list REQ-F-001", self.check_spec().stderr)
 
     def test_commented_record_cannot_satisfy_a_requirement_reference(self) -> None:
         self.path.write_text(self.feature + "\n<!--\n" + embedded(self.requirement, "requirement") + "\n-->\n", encoding="utf-8")

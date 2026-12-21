@@ -1,4 +1,4 @@
 ---
 type: llm
 ---
-PASS if it chooses design/spec and the single-document feature/index template, does not require separate NEED/REQ/task artifacts, and keeps acceptance/proof/approval protections. FAIL if it chooses docs/spec despite the supplied spec_root, requires split artifacts or removes approval gates.
+PASS if it chooses design/spec and the kit's spec-index and lite feature templates, does not require separate need, requirement or task files, and keeps acceptance/proof/approval protections. FAIL if it chooses docs/spec despite the supplied spec_root, requires one file per record or removes approval gates.

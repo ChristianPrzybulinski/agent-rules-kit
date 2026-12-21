@@ -44,6 +44,14 @@ created: "2026-10-05"
 """
 
 
+def embedded(text: str, kind: str) -> str:
+    metadata, body = text.split("---", 2)[1:]
+    lines = body.strip().splitlines()
+    heading = lines.pop(0).removeprefix("# ")
+    body = "\n".join("##" + line if line.startswith("#") else line for line in lines)
+    return f"\n### {heading}\n\n```spec-record\nrecord: {kind}\n{metadata.lstrip()}```\n{body}\n"
+
+
 class FeatReqCrossCheckTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -780,8 +788,8 @@ class NeedTest(unittest.TestCase):
         self.assert_passes()
 
     def test_retired_req_passes_with_needs_off_too(self):
-        self.needs_mode("false")
-        self.req_without_feat("REQ-F-002", status="retired")
+        self.one_document(REQ.format(rid="REQ-F-002", feats="").replace("priority: must\n",
+                                                                         "status: retired\npriority: must\n"))
         self.assert_passes()
 
     def test_approved_req_with_the_same_links_still_fails(self):
@@ -799,6 +807,15 @@ class NeedTest(unittest.TestCase):
     def needs_mode(self, value):
         write_spec(self.root, SPEC_INDEX.format(extra=f"sdd:\n  needs: {value}\n"))
 
+    def one_document(self, *extra):
+        """`sdd.needs: false` with the rules inside FEAT-001 and none of the retired record files (KIT-122)."""
+        self.needs_mode("false")
+        for folder in ("needs", "journeys", "requirements"):
+            shutil.rmtree(self.spec / folder)
+        text = FEAT.format(fid="FEAT-001", reqs="REQ-F-001") + "\n## Rules\n"
+        rules = [REQ.format(rid="REQ-F-001", feats="FEAT-001"), *extra]
+        (self.spec / "features" / "FEAT-001.md").write_text(text + "".join(embedded(r, "requirement") for r in rules))
+
     def test_needs_on_keeps_need_files(self):
         """#237, both modes: `sdd.needs: true` (the default) keeps NEED files and lets one hold a REQ before its FEAT."""
         self.needs_mode("true")
@@ -807,13 +824,34 @@ class NeedTest(unittest.TestCase):
         self.assert_passes()
 
     def test_needs_off_without_need_files_passes(self):
-        self.needs_mode("false")
+        self.one_document()
+        self.assert_passes()
+
+    def test_needs_off_refuses_a_record_in_every_retired_folder(self):
+        """KIT-122: the switch that closes needs/ closes the other one-file-per-record folders too, so they do not
+        come back after a cleanup; decisions/ stays, and an emptied folder passes."""
+        self.one_document()
+        for name in ("journeys/J-01", "processes/PROC-001", "enablers/ENB-001", "requirements/functional/REQ-F-009",
+                     "debts/DEBT-001"):
+            with self.subTest(name=name):
+                path = self.spec / f"{name}.md"
+                path.parent.mkdir(parents=True, exist_ok=True)
+                (path.parent / ".gitkeep").touch()
+                path.write_text(f"---\nid: {path.stem}\n---\n")
+                folder = name.split("/")[0]
+                self.assert_fails(f"{path.name}: sdd.needs is false, so the project keeps no record under {folder}/")
+                path.unlink()
+                self.assert_passes()
+
+    def test_needs_on_keeps_every_old_record(self):
+        """Compatibility: a project that does not set the switch keeps its record files."""
+        self.needs_mode("true")
         self.assert_passes()
 
     def test_needs_off_reads_need_files_not_the_folder(self):
         """#288 item 5 (intended): needs-off reads the Markdown files at the top of needs/, not the folder, so a
         folder that keeps only NEED-nnn-data/ evidence passes, and any Markdown file there is a NEED record."""
-        self.needs_mode("false")
+        self.one_document()
         (self.spec / "needs" / "NEED-001-data").mkdir(parents=True)
         (self.spec / "needs" / "NEED-001-data" / "capture.md").write_text("evidence\n")
         self.assert_passes()
@@ -828,8 +866,8 @@ class NeedTest(unittest.TestCase):
     def test_needs_off_a_req_lands_with_its_feat(self):
         """#237: with no NEED to hold it, a REQ needs a FEAT (the rule before KIT-066); a NEED listing it does not
         count."""
-        self.needs_mode("false")
-        self.req_without_feat("REQ-F-002")
+        self.one_document(REQ.format(rid="REQ-F-002", feats=""))
+        (self.spec / "needs").mkdir()
         self.need("NEED-001", status="refined", requirements="[REQ-F-002]")
         self.assert_fails("REQ-F-002 has no FEAT implementing it (sdd.needs: false: a REQ lands in the change that "
                           "creates its FEAT)")
@@ -1067,17 +1105,15 @@ class SddParamsTest(unittest.TestCase):
         self.index("sdd: {tracker: none, pr_unit: feat, plan_sections: [Tests, Risks]}\n")
         self.assert_passes()
 
-    def test_the_templates_carry_no_block_and_pass(self):
-        """KIT-087 P4: no spec.md template init-spec.sh copies carries an sdd: block, which would now fail; each
-        passes and resolves the kit defaults (a game project's preset comes from project.kind in .ai-kit.yaml)."""
+    def test_the_index_template_carries_no_block_and_passes(self):
+        """KIT-087 P4: the spec.md template init-spec.sh copies carries no sdd: block, which would fail; it passes
+        and resolves the kit defaults (a game project's preset comes from project.kind in .ai-kit.yaml)."""
         templates = VALIDATIONS.parents[2] / "plugins" / "guardrails" / "templates"
-        for name in ("spec-index-business.md", "spec-index-game.md", "spec-index-tooling.md"):
-            with self.subTest(template=name):
-                text = (templates / name).read_text()
-                (self.spec / "spec.md").write_text(text.replace("YYYY-MM-DD", "2026-11-14"))
-                self.assertNotIn("\nsdd:", text)
-                self.assert_passes()
-                self.assertEqual(self.params(), SDD_DEFAULTS)
+        text = (templates / "spec-index.md").read_text()
+        (self.spec / "spec.md").write_text(text.replace("YYYY-MM-DD", "2026-11-14"))
+        self.assertNotIn("\nsdd:", text)
+        self.assert_passes()
+        self.assertEqual(self.params(), SDD_DEFAULTS)
 
     def test_unknown_tracker_fails(self):
         self.index("sdd:\n  tracker: jira\n")

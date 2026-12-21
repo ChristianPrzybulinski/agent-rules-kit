@@ -1,4 +1,4 @@
-"""spec_trace.py and our pattern (KIT-098, sdd-constitution/references/pattern.md): the matrix's Links (SysML) view
+"""spec_trace.py's SysML and Backstage names (KIT-098): the matrix's Links (SysML) view
 names each link by its SysML relation (derive, refine, satisfy, verify, allocate) and appears only with processes or
 enablers, so an older spec renders byte for byte as before; `catalog` exports the ENBs as Backstage
 `catalog-info.yaml` to a path the caller names; `diagram` prints a Mermaid flowchart of one process's step tables."""

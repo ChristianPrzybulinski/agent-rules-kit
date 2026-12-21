@@ -1,6 +1,6 @@
 ---
 name: sdd-review
-description: "SDD step 8 — FEAT closure on main: task proofs, stale-text and trace lint, REQ-NF. Use when a FEAT's last row merged. Not for PR verdicts (skill review)."
+description: "SDD step 8 — FEAT closure on main: task proofs, stale-text and trace lint, targets. Use when a FEAT's last row merged. Not for PR verdicts (skill review)."
 argument-hint: "FEAT-nnn"
 triggers:
   - user
@@ -10,54 +10,52 @@ allowed-tools: [Read, Glob, Grep, Edit, Bash, exec]
 
 # SDD 8 — Review the FEAT on main
 
-`sdd.documents: single`: `../sdd-constitution/references/single-document.md` overrides.
-
 Process: `../sdd-constitution/references/sdd-process.md`. Runs once a FEAT's last task row merged, on a clean checkout of `main`, by a context that delivered none of its rows. It checks the FEAT as one delivery and moves it to `validated` (or `delivered` under `release: merge`). It edits only the FEAT's `## Closure`, Scope, criteria, stale text and proof paths, its status through the tool, the playtest line under `sdd.passes`, and the follow-ups it files; a code fix goes back as a row.
 
-Scripts do the mechanical part; the model reads only what they flag. Resolve the project profile first (`../session/references/project-profile.md`): `spec_root` (`docs/spec` paths), `sdd`, `review`, `gates` and `evidence`; `TRACE` and `RC` are its § 3 commands. Calibration: `references/closure-record.md` § Calibration (5 FEATs; rotted proofs, stale text, untested clauses; 0/3,263 failed tests). With `sdd.flow: feat-only` (KIT-100) this step does not run: the FEAT has no rows, the review of its one PR (skill `review`) is its closure, and `TRACE sync-status` delivers it when that PR merges.
+Scripts do the mechanical part; the model reads only what they flag. Resolve the project profile first (`../session/references/project-profile.md`): `spec_root` (`docs/spec` paths), `sdd`, `review`, `gates` and `evidence`; `TRACE` and `RC` are its § 3 commands. With `sdd.flow: feat-only` this step does not run: the FEAT has no rows, the review of its one PR (skill `review`) is its closure, and `TRACE sync-status` delivers it when that PR merges.
 
 ## 1. Gate the start (script)
 
-`TRACE validate docs/spec FEAT-nnn --at <main sha> --check`. Before the closure record exists it must report only that record missing: every task row done (or superseded by another row, or cancelled by a resync), and every step of a journey that a NEED listing the FEAT names cites its tasks and tests, and so does every step of a process that NEED names in `processes` or that such a journey cites (a citing journey step is filled when the process steps it expands to are). A step still `—` goes back to `sdd-tasks` for the row that fills it.
+`TRACE validate docs/spec FEAT-nnn --at <main sha> --check`. Before the closure record exists it must report only that record missing: every task row done, or superseded by another row, or cancelled by a resync. In a spec that still holds journey or process files it also requires each step of theirs that this FEAT serves to name its rows and tests; a step still `—` goes back to `sdd-tasks`.
 
 ## 2. Run the scripts on main
 
 - Task proofs: `RC feat-proofs --feat docs/spec/features/FEAT-nnn*.md --run --gates <gates.json> --cwd <folder>` (`--rows` per folder). Keep path/allowlist and stack failure/lint checks (`../review/references/delivery-steps.md`). Exit 1 blocks, 2 is a usage error, 3 means manual/evidence judgment is pending, never proof passed. Verify each pending item through its existing owner/reviewer approval path and record the approver, commit and result in Closure; absent approval blocks. Skipped rows are not executed proofs.
-- Stale text and trace: `TRACE lint docs/spec FEAT-nnn` — "Not verified" or an Audit still "Pending", `[PROPOSAL]` in Scope, `[HYPOTHESIS]` in Open questions or a done row, "until/once Tn" whose Tn is done, a Plan row count that differs from the table, a History bullet split by lines inserted inside it, and each listed REQ's proving test missing from its trace row.
+- Stale text and trace: `TRACE lint docs/spec FEAT-nnn` — "Not verified" or an Audit still "Pending", `[PROPOSAL]` in Scope, `[HYPOTHESIS]` in Open questions or a done row, "until/once Tn" whose Tn is done, a Plan row count that differs from the table, a History bullet split by lines inserted inside it, and each listed rule's proving test missing from its trace row.
 - Reuse green records with unchanged inputs, naming commit and limits (`../review/references/delivery-steps.md` § Recorded results); else run only what the gate selects. Broad suite only for a test-infrastructure FEAT.
 
 ## 3. Judge what the scripts flagged
 
-- A stale proof (a path that moved, a renamed id): find the current test (grep the CA or REQ id), run it, record both, and correct the Proof cell. Re-run only the proofs this changed.
-- A stale marker: rewrite it as the current fact or delete it, citing the evidence (the merged PR, the config value). A flagged `[PROPOSAL]` in Scope that is settled folds into Scope as fact, a CA or a REQ (a REQ change goes through `sdd-clarify`), keeping the profile's `decision_folding.marker`: `→ folded into CA-3` (`sdd-plan` § 5). A split History bullet: move the inserted lines below the bullet's last line.
-- A trace gap: link the test in the journey or process step's `Proven by` (for a journey step that cites a process, in the cited process step), or correct the REQ's proving test.
-- Each REQ example and counterexample against an asserting test (`path:line`): the output is a list of missing-test rows, not a block on `validated`. The reading is fallible (1 of 3 spot checks was wrong in calibration), so grep each "untested" claim before filing its row.
-- Each REQ-NF: metric, target, measurement — the command, environment and measured value. A planned value never stands in for a measured one.
-- A touched journey's or process's `manual:` checks, by the person each names; automated `Proven by` tests: row proofs, gate-selected checks or reused records.
+- A stale proof (a path that moved, a renamed id): find the current test (grep the CA or rule id), run it, record both, and correct the Proof cell. Re-run only the proofs this changed.
+- A stale marker: rewrite it as the current fact or delete it, citing the evidence (the merged PR, the config value). A flagged `[PROPOSAL]` in Scope that is settled folds into Scope as fact, a CA or a rule (a rule change goes through `sdd-clarify`), keeping the profile's `decision_folding.marker`: `→ folded into CA-3` (`sdd-plan` § 5). A split History bullet: move the inserted lines below the bullet's last line.
+- A trace gap: name the current test in the rule's criterion (`Proves`) or correct the criterion's proof.
+- Each example and counterexample of the rules against an asserting test (`path:line`): the output is a list of missing-test rows, not a block on `validated`. The reading is fallible (1 of 3 spot checks was wrong in calibration), so grep each "untested" claim before filing its row.
+- Each non-functional rule (`REQ-NF`): the command, environment and measured value. A planned value never stands in for a measured one.
+- Each touched scenario walked end to end: its automated tests by row proofs, gate-selected checks or reused records, its manual checks by the person each names.
 - Under `sdd.passes`, a greybox block's acceptance is the owner's playtest, not captures: before `validate`, the owner plays the closure commit and the dated playtest line goes into History (`references/playtest.md`); a `retune` or `rule` outcome holds `validated`.
 
 ## 4. Decide the outcome
 
 | Finding | Outcome |
 |---|---|
-| executable checks pass, pending manual/evidence items have their required approval recorded, nothing open | `validate … --at <sha>` (no `--check`): `validated`, or `delivered` with its NEED under `release: merge` |
+| executable checks pass, pending manual/evidence items have their required approval recorded, nothing open | `validate … --at <sha>` (no `--check`): `validated`, or `delivered` under `release: merge` |
 | a defect in what the FEAT delivered | a new task row in this FEAT (`sdd-tasks` resync); the FEAT stays `in-progress` |
-| a missing test for a REQ clause | a task row in this or a later FEAT; does not block `validated` |
-| a criterion or REQ that is ambiguous or wrong | `sdd-clarify` |
-| broken behavior no artifact states | routed as a finding (`sdd-intake` § 4), the failing check as evidence: a fix row when nobody would choose it, else one owner question; not a NEED of its own unless § 4 sends it there |
-| a gap the owner accepts for now | a `DEBT-nnn` with its trigger |
+| a missing test for a rule's clause | a task row in this or a later FEAT; does not block `validated` |
+| a criterion or rule that is ambiguous or wrong | `sdd-clarify` |
+| broken behavior no rule states | routed as a finding (`sdd-intake` § 4), the failing check as evidence: a fix row when nobody would choose it, else one owner question |
+| a gap the owner accepts for now | a line in the FEAT's `## Debt` with its cost, trigger and proof of payment; an issue when several features share it |
 
 ## 5. Record the closure
 
 With `tracker: github` and a canonical FEAT `issue`, close that one issue only after this closure passes, linking the closure commit and delivered PRs. Never close it after just one task or on an unverified claim; an approved later version reuses and, when needed, reopens it.
 
-Write the FEAT's `## Closure` (in a FEAT with `## Versions`, the open block's `#### Closure`; `validate` then moves the block's `Status:` line with the frontmatter) before running `validate` without `--check`: the `main` commit, one row per script and judgment with its command and result, the fixes made, the missing-test rows filed, the outcome and the retro numbers (blocked rows, review rounds, REQs amended after `planned`). Format and counts: `references/closure-record.md`.
+Write the FEAT's `## Closure` (in a FEAT with `## Versions`, the open block's `#### Closure`; `validate` then moves the block's `Status:` line with the frontmatter) before running `validate` without `--check`: the `main` commit, one row per script and judgment with its command and result, the fixes made, the missing-test rows filed, the outcome and the retro numbers (blocked rows, review rounds, rules amended after `planned`). Format and counts: `references/closure-record.md`.
 
-With `docs/spec/enablers/`, the record adds an Enablers row: `TRACE enablers docs/spec --feat FEAT-nnn` and `TRACE check docs/spec` on that commit. A `high` finding, or any finding on this FEAT's ENBs or contracts, blocks the closure (a gap goes back as a row or to `sdd-plan`); a `medium` finding on another ENB is reported in the row and does not block, as in `sdd-check` § 3, although the tool exits 1 on it. After `validate` moves the status, run `TRACE generate docs/spec` and commit `traceability.md` with the closure: § Enablers is each ENB's generated History, which then lists the FEAT with its new status; never write it into the ENB file.
+Where the project keeps `traceability.md`, run `TRACE generate docs/spec` after `validate` moves the status and commit it with the closure. A spec that still holds enabler files adds an Enablers row (`references/closure-record.md`).
 
 ## Rules
 
-- Never fix code here and never edit a REQ directly; never set `status` by hand: `TRACE validate` writes it with its History line, which `check_spec.py` requires.
+- Never fix code here and never edit a rule directly; never set `status` by hand: `TRACE validate` writes it with its History line, which `check_spec.py` requires.
 - A check that cannot run (no environment, no capture) is a closure row marked `not run: <why>`, and the FEAT does not validate on it.
 
-Done when: the task proofs, lint and changed-input checks are green on one `main` commit (stale ones corrected), each flagged item is fixed or filed, each REQ-NF is measured, the retro numbers are recorded, and either `validate` moved the status or each finding has its follow-up item.
+Done when: the task proofs, lint and changed-input checks are green on one `main` commit (stale ones corrected), each flagged item is fixed or filed, each non-functional rule is measured, the retro numbers are recorded, and either `validate` moved the status or each finding has its follow-up item.

@@ -286,17 +286,16 @@ def add_sdd_defaults(text: str, given: dict, defaults: dict) -> str:
 
 
 def initialize_sdd(resolver: Resolver) -> None:
-    """Opt a fresh spec into one document per FEAT without migrating an existing project."""
+    """Start a fresh spec with the retired record folders refused (KIT-122); an existing project keeps its keys."""
     given = resolver.new.get("sdd") or {}
-    if (any(resolver.spec_dir.rglob("*.md")) or given.get("flow") == "full"
-            or given.get("documents") == "split"):
+    if any(resolver.spec_dir.rglob("*.md")):
         return
     rows = given.get("task_table") is True or given.get("pr_unit") == "task" or given.get("tracker") == "none"
     flow_mode = given.get("flow") or ("full" if rows else "feat-only")
-    selected = {"documents": "single", "flow": flow_mode, "needs": False, "journeys": False}
+    selected = {"flow": flow_mode, "needs": False}
     if flow_mode == "feat-only":
         selected.update(task_table=False, pr_unit="feat")
-    else:
+    elif "flow" not in given:
         selected["task_table"] = True
     defaults = {key: value for key, value in selected.items() if key not in given}
     if not defaults:

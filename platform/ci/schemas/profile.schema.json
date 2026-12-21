@@ -32,7 +32,7 @@
       },
       "properties": {
         "kind": {
-          "description": "A preset of defaults that no skill reads: a key the project does not set takes the value x-presets gives for this kind, else its schema default. business: every schema default; game: the four game vision sections, the Assets Plan section, greybox and polish passes, playtest acceptance, owner visual approval; tooling: the FEAT-only flow of a tool repository (no NEED, no REQ, no task table, one PR per FEAT, a record for a big change only, Tests and Risks Plan sections, manual release)",
+          "description": "A preset of defaults that no skill reads: a key the project does not set takes the value x-presets gives for this kind, else its schema default. business: every schema default; game: the four game vision sections, the Assets Plan section, greybox and polish passes, playtest acceptance, owner visual approval; tooling: the FEAT-only flow of a tool repository (no requirement records, no task table, one PR per FEAT, a record for a big change only, Tests and Risks Plan sections, manual release)",
           "enum": [
             "business",
             "game",
@@ -92,7 +92,7 @@
       "x-read-by": "session"
     },
     "spec_root": {
-      "description": "The folder that holds the SDD spec (spec.md, needs/, features/, journeys/ ...), relative to the git top level (KIT-088): folder names of letters, digits, dot, underscore and hyphen joined by single slashes, with no . or .. segment and no backslash (KIT-087 P2a); the resolver fails when the folder resolves outside the root",
+      "description": "The folder that holds the SDD spec (spec.md, features/, decisions/), relative to the git top level (KIT-088): folder names of letters, digits, dot, underscore and hyphen joined by single slashes, with no . or .. segment and no backslash (KIT-087 P2a); the resolver fails when the folder resolves outside the root",
       "type": "string",
       "pattern": "^(?!(.*/)?\\.{1,2}(/|$))[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$",
       "default": "docs/spec",
@@ -135,13 +135,13 @@
       "additionalProperties": false,
       "properties": {
         "needs": {
-          "description": "NEED-nnn intake records under docs/spec/needs/; read by sdd-intake, sdd-specify, sdd-clarify",
+          "description": "false: check_spec.py fails when a retired record folder holds a file (needs/, journeys/, processes/, enablers/, requirements/, debts/), since a FEAT holds its own rules; true: they stay readable for a spec written with an earlier kit. No step creates one either way. init-spec.sh writes false in a fresh spec",
           "type": "boolean",
           "default": true,
           "x-read-by": "sdd"
         },
         "journeys": {
-          "description": "J-nn journeys under docs/spec/journeys/; read by sdd-clarify, sdd-check, sync-project.sh; absent = on when the folder exists; null (the default) = on when docs/spec/journeys/ exists",
+          "description": "For a spec that still keeps J-nn files under docs/spec/journeys/; read by sdd-check and spec_trace.py; null (the default) = on when that folder exists",
           "type": [
             "boolean",
             "null"
@@ -263,7 +263,7 @@
           "x-read-by": "sdd"
         },
         "max_feat_tasks": {
-          "description": "Task rows above which a FEAT is too large for one delivery: check_spec.py warns and sdd-plan splits the NEED into several FEATs; read by sdd-plan, sdd-tasks",
+          "description": "Task rows above which a FEAT is too large for one delivery: check_spec.py warns and sdd-plan splits the delivery; read by sdd-plan, sdd-tasks",
           "type": "integer",
           "minimum": 1,
           "default": 30,
@@ -777,7 +777,7 @@
           "x-read-by": "sdd"
         },
         "flow": {
-          "description": "full: NEED, REQ, FEAT and task rows; feat-only: a FEAT holds its rules in its acceptance criteria, sdd-clarify is skipped and a FEAT needs no REQ (KIT-100); read by sdd-clarify, sdd-check, sdd-plan, sdd-review",
+          "description": "full: a FEAT with approved rules, scenarios and task rows; feat-only: a FEAT holds its rules in its acceptance criteria, sdd-clarify is skipped and a FEAT has no requirement records (KIT-100); read by sdd-clarify, sdd-check, sdd-plan, sdd-review",
           "enum": [
             "full",
             "feat-only"
@@ -828,12 +828,12 @@
           "x-read-by": "sdd"
         },
         "documents": {
-          "description": "single: rules and local decisions live inside their FEAT; split: legacy standalone records. Independent of task orchestration (flow). New init-spec projects explicitly choose single; absent stays split for compatibility. Read by sdd skills, init-spec.sh and spec validators.",
+          "description": "Accepted and ignored since KIT-122: every FEAT is one document that holds its own rules. Kept so that an existing profile validates.",
           "enum": [
             "single",
             "split"
           ],
-          "default": "split",
+          "default": "single",
           "x-read-by": "sdd"
         }
       },

@@ -7,8 +7,9 @@ deciders: "[product | tech]"
 features: []
 supersedes: null
 ---
-<!-- Register (skills/sdd-constitution/references/sdd-process.md, Register): a product or game decision in PO
-     language; a tech decision (ADR) technical. -->
+<!-- An architecture decision that binds several features: a boundary, a platform, the security model, a contract
+     policy. A choice about one feature is a line in that FEAT's Decisions section. `features` lists the FEATs it binds;
+     each cites it. -->
 
 # DEC-000 — [Title]
 

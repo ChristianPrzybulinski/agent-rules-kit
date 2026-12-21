@@ -15,15 +15,15 @@
 | `investigate` | user, model | Root-cause investigation with reproduction. Use when a bug, slow behavior or incident has no named cause. Not for implementing fixes (skill sdd-implement). |
 | `parallelize` | user, model | Parallel tool calls, background commands, safe ordering. Use when a session has independent steps or long commands. Not for task waves (skill sdd-implement). |
 | `review` | user, model | Use when checking completion, PRs or claims. Preserve the returned READY/PARTIAL/NOT READY label in your final answer. Not for fixes (sdd-implement). |
-| `sdd-check` | user, model | SDD tool — read-only spec check that sdd-clarify and sdd-plan call. Use when a NEED, a FEAT or the spec needs gap checks. Not for ambiguity (skill sdd-clarify). |
+| `sdd-check` | user, model | SDD tool — read-only spec check that sdd-clarify and sdd-plan call. Use when a FEAT or the whole spec needs gap checks. Not for ambiguity (skill sdd-clarify). |
 | `sdd-clarify` | user | SDD step 2 — clarify observable rules and scenarios with product. Use when a request is specified. Not for gap checks (skill sdd-check). |
 | `sdd-constitution` | user | SDD step 0 — constitution, spec index, parameters, REVIEW.md. Use when starting a project or changing principles. Not for one feature (skill sdd-specify). |
 | `sdd-implement` | user | SDD step 6 — deliver a FEAT's tasks by Red-Green-Refactor, modes task, feat, fix. Use when a FEAT has ready rows or findings. Not for verdicts (skill review). |
 | `sdd-intake` | user, model | SDD entry — route a request by the project profile and a finding by type. Use when a request arrives or work finds a defect. Not for triage (skill sdd-specify). |
 | `sdd-plan` | user | SDD step 4 — plan a FEAT and its decisions. Use when the request and observable rules are refined. Not for task rows (skill sdd-tasks). |
 | `sdd-release` | user | SDD step 9 — release validated FEATs: changelog, version, test deploy, acceptance, flag on. Use when FEATs are validated. Not for PRs (skill git). |
-| `sdd-review` | user | SDD step 8 — FEAT closure on main: task proofs, stale-text and trace lint, REQ-NF. Use when a FEAT's last row merged. Not for PR verdicts (skill review). |
-| `sdd-specify` | user, model | SDD 1 — define a request: type, outcome, scope and priority. Use when a request or NEED is taken up. Not for writing REQs (skill sdd-clarify). |
+| `sdd-review` | user | SDD step 8 — FEAT closure on main: task proofs, stale-text and trace lint, targets. Use when a FEAT's last row merged. Not for PR verdicts (skill review). |
+| `sdd-specify` | user, model | SDD 1 — define a request: type, outcome, scope and priority. Use when a request or issue is taken up. Not for writing rules (skill sdd-clarify). |
 | `sdd-spike` | user | Prototype lane for feel or feasibility. Use when motion, UI feel or a technical risk must be tried in code before a FEAT. Not for specs (skill sdd-intake). |
 | `sdd-tasks` | user | SDD step 5 — task rows of a FEAT and its one issue. Use when a FEAT is planned, its rows change or a fix needs one. Not for execution (skill sdd-implement). |
 | `security` | user, model | Security design and CVE, secret and endpoint scans. Use when changing a trust boundary or preparing a sensitive PR or release. Not for verdicts (skill review). |
@@ -54,21 +54,10 @@
 - `doc-spike-report.md`
 - `project-agents-godot-2d.md`
 - `project-agents-java-spring.md`
-- `spec-debt.md`
 - `spec-decision.md`
-- `spec-enabler.md`
 - `spec-feature-lite.md`
-- `spec-feature-single.md`
 - `spec-feature.md`
-- `spec-index-business.md`
-- `spec-index-game.md`
-- `spec-index-single.md`
-- `spec-index-tooling.md`
-- `spec-journey.md`
-- `spec-need.md`
-- `spec-process.md`
-- `spec-requirement-functional.md`
-- `spec-requirement-non-functional.md`
+- `spec-index.md`
 - `spec-task.md`
 
 ## `evals/`
@@ -111,6 +100,7 @@
 - `review-trigger-can-i-merge`
 - `sdd-intake-negative-finding-stays-a-row`
 - `sdd-intake-negative-no-spec-repo`
+- `sdd-intake-old-spec-gets-no-new-need`
 - `sdd-intake-trigger-new-idea`
 - `security-trigger-download-endpoint`
 - `session-closeout-no-rerun`

@@ -5,11 +5,11 @@ kind: detail
 
 # Check list
 
-Grade each item pass / fail / not-applicable; a fail carries its evidence `path:line`, a pass or not-applicable item is listed by id only; a security or integrity fail is `critical`. The functional scope (`NEED-nnn`) grades Q1 against each REQ's Verification, Q2–Q4, Q7 and Q12; the full scope (`FEAT-nnn`) grades Q1 against the FEAT's criteria and Q5, Q6 and Q8–Q11 on the whole FEAT, and Q2–Q4, Q7 and Q12 only on what changed since the NEED's `refined` commit (`SKILL.md` Scope).
+Grade each item pass / fail / not-applicable; a fail carries its evidence `path:line`, a pass or not-applicable item is listed by id only; a security or integrity fail is `critical`. The functional scope grades Q1 against each rule's examples, Q2–Q4, Q7 and Q12; the full scope grades Q1 against the criteria and Q5, Q6 and Q8–Q11 on the whole FEAT, and Q2–Q4, Q7 and Q12 only on what changed since the rules were approved (`SKILL.md` Scope).
 
 ## Testability and completeness
 
-- Q1. Each criterion (full) or REQ Verification (functional) has happy/sad behavior, as examples and counterexamples, and names its unit/integration/contract/e2e proof; in the full scope, every name, type, exact text or order a test will assert appears in the FEAT.
+- Q1. Each criterion (full) or rule (functional) has happy/sad behavior, as examples and counterexamples, and names its unit/integration/contract/e2e proof; in the full scope, every name, type, exact text or order a test will assert appears in the FEAT.
 - Q2. Invalid input, missing resource, conflict, timeout and permission errors are defined.
 - Q3. Network reconnect/retry and numeric size/frequency/quantity limits are explicit or hypotheses.
 
@@ -29,4 +29,4 @@ Grade each item pass / fail / not-applicable; a fail carries its evidence `path:
 
 ## Feedback
 
-- Q12. Each player or user action in a journey or process step names its feedback (visual, sound or message) and when it appears (at once, when a state ends, on failure): a game's hit flash and sound, a business form's loading, success and error states (`../../sdd-clarify/references/processes.md` § Write).
+- Q12. Each player or user action in a scenario names its feedback (visual, sound or message) and when it appears (at once, when a state ends, on failure): a game's hit flash and sound, a business form's loading, success and error states.

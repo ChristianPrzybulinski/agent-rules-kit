@@ -9,14 +9,14 @@ paths:
 
 Always/never for governed documents under `docs/spec`. Procedures: the `sdd-*` skills and `sdd-constitution/references/sdd-process.md`.
 
-- Always: use the layout’s governed template: `sdd.documents: single` follows `sdd-constitution/references/single-document.md`; `split` keeps every template section except vision sections omitted by `sdd.vision_sections`. Never drop required information; omit empty optional sections in `single`, never concatenate split templates.
-- Always: ids namespaced and sequential (`NEED-nnn`, `FEAT-nnn`, `REQ-F-nnn`, `REQ-NF-nnn`, `DEC-nnn` or the prefixes `spec.md` `decision_kinds` declares, `DEBT-nnn`, `TASK-nnn`), the file name carries the id (an embedded record uses an ID-only heading), and a retired id is never reused.
+- Always: one FEAT document per use case, from `spec-feature.md` (`spec-feature-lite.md` under `sdd.flow: feat-only`), holds its problem, scope, rules, scenarios, criteria, decisions, plan and tasks; omit an empty section. `decisions/` holds only an architecture decision that binds several features. What goes where: `sdd-constitution/references/single-document.md`.
+- Never: create a file under `needs/`, `journeys/`, `processes/`, `enablers/`, `requirements/`, `debts/` or `progress/`. Records an older spec keeps there stay valid until they are migrated: edit them in place and keep their links true.
+- Always: ids sequential and never reused (`FEAT-nnn`, `REQ-F-nnn`, `REQ-NF-nnn`, `DEC-nnn` or the prefixes `spec.md` `decision_kinds` declares, `TASK-nnn`); a file is named by its id alone and an embedded record sits under an ID-only heading.
 - Always: every claim tagged `[FACT]` (with source), `[DECISION]`, `[PROPOSAL]`, `[HYPOTHESIS]` or `[BLOCKER]`; an untagged assertion counts as `[HYPOTHESIS]`.
-- Always: each standalone or embedded REQ lists the FEATs that implement it and they list it back; a REQ no FEAT implements yet is listed by an open NEED (not delivered, rejected, merged, routed or parked); a one-sided or missing link fails `check_spec.py`.
-- Never: list a NEED in the link fields of a REQ, FEAT, decision or debt; a NEED's links are written only in the NEED, and the others cite it only as provenance (`source`, Rationale, History).
-- Never: edit a `status` field or a task row's `Status` by hand when the repo's tooling derives it from GitHub or a `TASK-nnn` file; with a canonical FEAT `issue`, the execution owner records row-specific evidence in History and uses `mark-done` for completion; FEAT status remains tooling-derived. Otherwise only the architect edits it and the PR says why.
-- Always: one canonical FEAT per use case, never a bucket FEAT; its task rows point to `Plan § <section>` instead of restating the Plan, and are cut only after their table is approved or merged.
+- Always: each requirement record lists the FEATs that implement it and they list it back; a one-sided or missing link fails `check_spec.py`.
+- Never: edit a `status` field or a task row's `Status` by hand when the repo's tooling derives it from GitHub or a `TASK-nnn` file; the execution owner records a row's evidence in History and uses `mark-done`. Otherwise only the architect edits it and the PR says why.
+- Always: task rows point to `Plan § <section>` instead of restating the Plan, and are cut only after their table is approved or merged.
 - Never: add an entry to `docs/spec/baseline.json` or raise a count; old findings only leave it.
-- Always: prose and frontmatter in English, dates as `YYYY-MM-DD`; only a NEED's verbatim Request quote keeps the asker's language.
-- Always: open only the FEAT/REQ/DEC/DEBT files the task cites and orient with `docs/spec/spec.md`; never bulk-read the corpus.
+- Always: prose and frontmatter in English, dates as `YYYY-MM-DD`; a verbatim quote of the request keeps the asker's language.
+- Always: open only the FEATs and decisions the task cites and orient with `docs/spec/spec.md`; never bulk-read the corpus.
 - Always: dispatch by profile before artifacts (`sdd-intake`); for spec edits run the editing skill's validator/trace gates and paste their literal result.

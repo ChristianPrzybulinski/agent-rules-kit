@@ -1,7 +1,7 @@
 [
   { "name": "feature",                  "color": "0e8a16", "description": "New feature" },
   { "name": "bug",                      "color": "d73a4a", "description": "Incorrect behavior" },
-  { "name": "debt",                     "color": "fbca04", "description": "Technical debt (DEBT-nnn)" },
+  { "name": "debt",                     "color": "fbca04", "description": "Accepted technical debt" },
   { "name": "status:proposed",          "color": "ededed", "description": "FEAT proposed: sdd-plan is writing its plan" },
   { "name": "status:planned",           "color": "bfd4f2", "description": "FEAT planned: full check clean; tasks next" },
   { "name": "status:in-progress",       "color": "1d76db", "description": "FEAT being implemented" },

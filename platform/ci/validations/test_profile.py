@@ -127,8 +127,9 @@ class Defaults(Project):
         (self.root / "docs" / "spec" / "journeys").mkdir()
         self.assertTrue(self.resolve(["sdd"])[0]["sdd"]["journeys"], "journeys stays on when its folder exists")
 
-    def test_document_layout_is_explicit_and_independent_of_the_flow(self) -> None:
-        self.assertEqual(self.resolve()[0]["sdd"]["documents"], "split")
+    def test_the_documents_key_is_still_accepted(self) -> None:
+        """KIT-122: no step reads it any more; a profile written with an earlier kit keeps validating."""
+        self.assertEqual(self.resolve()[0]["sdd"]["documents"], "single")
         for documents in ("single", "split"):
             for flow in ("full", "feat-only"):
                 with self.subTest(documents=documents, flow=flow):
@@ -708,8 +709,8 @@ class CommandLine(Project):
                     result = self.run_tool("resolve", "--json", str(self.root), flags=flags)
                     self.assertEqual(result.returncode, 0, result.stderr)
                     sdd = json.loads(result.stdout)["sdd"]
-                    self.assertEqual((sdd["documents"], sdd["flow"], sdd["needs"], sdd["journeys"]),
-                                     ("single", "full" if "tracker" in given else "feat-only", False, False))
+                    self.assertEqual((sdd["flow"], sdd["needs"], sdd["journeys"]),
+                                     ("full" if "tracker" in given else "feat-only", False, False))
                     if "tracker" in given:
                         self.assertEqual(sdd["tracker"], "none")
 

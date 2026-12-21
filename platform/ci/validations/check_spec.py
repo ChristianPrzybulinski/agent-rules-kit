@@ -21,10 +21,10 @@ NEED-nnn intake records (docs/spec/needs/, top level only: NEED-nnn-data/ folder
 every listed id must exist with the right kind, a refined or delivered NEED names what it became, and a delivered one
 lists only delivered FEATs, or, for a decision NEED with no FEAT, an approved decision. A REQ that no FEAT implements
 yet must be listed by an open NEED, not a delivered, rejected, merged, routed or parked one (REQs are written before
-the FEAT that delivers them). With `sdd.needs: false` the project keeps no NEED file (rule needs-off) and every REQ
-needs a FEAT, the rule before KIT-066: clarify's REQs land in the change that creates their FEAT. The rule reads the
-Markdown files at the top of needs/, each one a NEED record, not the folder (#288, intended): an empty needs/ folder,
-or one that keeps only NEED-nnn-data/ evidence, passes.
+the FEAT that delivers them). With `sdd.needs: false` a FEAT holds its own rules: the project keeps no NEED file (rule needs-off), no
+Markdown file under a folder of RETIRED_FOLDERS (rule retired-folder, KIT-122) and every REQ needs a FEAT. Both rules
+read the files, not the folder (#288, intended): an empty folder, or a needs/ that keeps only NEED-nnn-data/ evidence,
+passes.
 
 Processes (KIT-090): docs/spec/processes/PROC-nnn.md (top level), checked against process.schema.json: `kind` is
 `product` or `tech`. A NEED's `processes` lists existing processes, as its `journeys` lists journeys. Their step tables
@@ -99,10 +99,16 @@ SPEC_DIR = None  # set by main(); a finding's key is relative to it
 # Rule ids a baseline may hold; each fail() call names one.
 RULES = ("frontmatter", "schema", "id-file", "id-file-name", "id-duplicate", "decision-kinds", "sdd-params",
          "conflict-marker", "need-link", "need-status", "progress", "link-missing", "link-one-sided", "req-unlisted",
-         "task-file", "task-item", "task-chain", "task-cycle", "task-depends", "feature-closure", "needs-off",
+         "task-file", "task-item", "task-chain", "task-cycle", "task-depends", "feature-closure", "needs-off", "retired-folder",
          "enabler-link", "enabler-kind", "enabler-contract", "version-block", "block-tasks", "feature-process",
          "pending-decision")
 UNBASELINED = ("pending-decision",)  # a RULES id no baseline may hold: it would hide an open owner question (KIT-113)
+# Folders of one file per record whose content a FEAT, an ADR, an issue or docs/guide holds since KIT-122. They stay
+# readable; under `sdd.needs: false` a record there fails.
+RETIRED_FOLDERS = {"journeys": "a numbered scenario in the FEAT", "processes": "a scenario in the FEAT, or docs/guide",
+                   "enablers": "the schema or code itself, and a row of spec.md § Architecture",
+                   "requirements": "an embedded record in the FEAT that owns the rule",
+                   "debts": "the FEAT's Debt section, or an issue"}
 MEASURED = ("task-chain", "block-tasks")  # the baseline holds the longest chain in rows, not a count of findings
 
 
@@ -1530,12 +1536,16 @@ def main():
     check_task_items(tasks, tables, ids)
     check_enablers(linked, kind_of)
     check_feature_processes(linked, kind_of)
-    needs_off = params.get("needs") is False  # KIT-075: the front chain runs without NEED files
+    needs_off = params.get("needs") is False  # a FEAT holds its own rules: no NEED or other retired record file
     if needs_off:
         for path, kind in targets:
             if kind == "need":
                 fail(f"{path}: sdd.needs is false, so the project keeps no NEED files under needs/ (the request goes "
                      "into the FEAT's Problem section)", "needs-off", path)
+        for folder, instead in RETIRED_FOLDERS.items():
+            for path in sorted((spec_dir / folder).rglob("*.md")):
+                fail(f"{path}: sdd.needs is false, so the project keeps no record under {folder}/ (its place is "
+                     f"{instead})", "retired-folder", path)
 
     # cross-references FEAT <-> REQ
     for fid, rlist in feats.items():

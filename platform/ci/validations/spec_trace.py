@@ -60,7 +60,7 @@
                                        the kit); off, exit 0, without SPEC/enablers/
   spec_trace.py diagram SPEC PROC-NNN  a Mermaid flowchart of the process's main and alternative steps, to stdout
 
-Our pattern (KIT-098, skill sdd-constitution references/pattern.md): with processes or enablers, traceability.md
+SysML names (KIT-098): with processes or enablers, traceability.md
 ends with the Links (SysML) view, naming each link derive, refine, satisfy, verify or allocate; a spec with neither
 renders it as before.
 
@@ -1971,8 +1971,7 @@ def governance_command(spec, fid):
     return 0
 
 
-# --------------------------------------------------------------------------- our pattern (KIT-098)
-# sdd-constitution/references/pattern.md: SysML link names, DDD content, Backstage names for ENBs, SAFe work items.
+# --------------------------------------------------------------------------- SysML and Backstage names (KIT-098)
 
 BACKSTAGE_VERSION = "backstage.io/v1alpha1"
 LIFECYCLE = {"proposed": "experimental", "approved": "production", "retired": "deprecated"}  # from ENB status
@@ -2002,7 +2001,7 @@ def link_views(spec):
         "",
         "## Links (SysML)",
         "",
-        "Each link by its SysML name (skill sdd-constitution, `pattern.md`): `derive`, the journey or process steps",
+        "Each link by its SysML name: `derive`, the journey or process steps",
         "whose Rules cite the REQ; `refine`, the FEATs (use cases) whose `requirements` list it; `satisfy`, the ENBs whose",
         "Aggregates or Qualities cite it; `verify`, the tests at those steps; `allocate`, the ENBs a FEAT's `enablers`",
         "names.",

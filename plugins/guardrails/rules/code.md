@@ -23,7 +23,7 @@ Always/never for source code. Reading the flow, the smallest sufficient change, 
 - Always: a comment states a non-obvious reason, invariant or trade-off, kept only if deleting it loses an answer the code cannot give; never narration, dead commented code or a reference to the PR, review, task or a previous version.
 - Never: swallow an error; return or throw a specific one, and prefer a visible failure to a special return value a caller can ignore.
 - Never: a one-implementation interface, one-product factory, future-only configuration or unrequested scaffolding; a port needs external I/O, a real planned swap or a domain boundary.
-- Never: simplify trust-boundary validation, data-loss prevention, security or authorization, accessibility, an explicit requirement or a money, inventory, reward or game-rule invariant. A deliberate ceiling carries `// simplified: <ceiling>; <when/how to evolve>` and a `DEBT-nnn` when the roadmap reaches it.
+- Never: simplify trust-boundary validation, data-loss prevention, security or authorization, accessibility, an explicit requirement or a money, inventory, reward or game-rule invariant. A deliberate ceiling carries `// simplified: <ceiling>; <when/how to evolve>` and a line in the FEAT's Debt section (or an issue) when the roadmap reaches it.
 - Always: 200-400 lines per feature file, 800 at most before a split; remove what the change makes unnecessary (dead code, flag, special case, layer) before adding an abstraction, and count moving logic into a wrapper as no simplification.
 - Always: search the production callers before renaming, deleting or changing behavior.
 - Never: edit a generated file (a `GENERATED`/`DO NOT EDIT` header or a path the project lists); change its source or generator and rerun it.
