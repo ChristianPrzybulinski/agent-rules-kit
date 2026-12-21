@@ -34,4 +34,4 @@ Records KIT-001 to KIT-101 are closed and left the tree. A citation of one in th
 | [KIT-119](features/KIT-119.md) | Keep each feature in one canonical document | delivered | #489 |
 | [KIT-120](features/KIT-120.md) | Correct skill permission contracts for Claude and Codex | delivered | #488 |
 | [KIT-121](features/KIT-121.md) | Read task row state from GitHub and keep the matrix out of the repository | delivered | #507 |
-| [KIT-122](features/KIT-122.md) | One document for each feature, one platform folder, no retired records | planned | — |
+| [KIT-122](features/KIT-122.md) | One document for each feature, one platform folder, no retired records | in-progress | #520 |
