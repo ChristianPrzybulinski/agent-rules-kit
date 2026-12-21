@@ -6,8 +6,10 @@ The hooks hard-coded `docs/spec/` and took every `.gd` file as Godot; they now r
 (`.ai-kit.yaml`) through `platform/tools/profile.py resolve --json`, the one resolver.
 
 - Resolver: the first `platform/tools/profile.py` of $AI_KIT_DIR, the kit checkout this plugin runs from, then
-  ~/.ai-kit. It runs as its own process with `-S` (no site-packages: the resolver's fallback parser, which resolves
-  the same view as pyyaml, at about a third of the start-up) and a timeout.
+  ~/.ai-kit; each is also tried under `platforms/`, the folder of a kit older than KIT-122, since the plugin may be
+  updated before ~/.ai-kit. The old name goes with the `platforms` link. It runs as its own
+  process with `-S` (no site-packages: the resolver's fallback parser, which resolves the same view as pyyaml, at
+  about a third of the start-up) and a timeout.
 - Cache: one file per session, $CLAUDE_PLUGIN_DATA/profile/<session_id>.json, maps the project root to the view and
   its key: the modification time and size of the root's `.ai-kit.yaml` and of the resolver itself. A changed key resolves again; a failed resolution, a timeout included, is
   cached as no view, so a broken profile costs one run per change, not one per tool call, and a slow first resolve
@@ -27,7 +29,7 @@ import time
 from pathlib import Path
 
 PLUGIN = Path(__file__).resolve().parent.parent
-RESOLVER = Path("platform") / "tools" / "profile.py"
+RESOLVERS = tuple(Path(folder) / "tools" / "profile.py" for folder in ("platform", "platforms"))
 FILES = (".ai-kit.yaml",)
 STATE = "profile"
 PRUNE_DAYS = 3
@@ -39,8 +41,8 @@ def resolver(env):
     """The kit resolver a hook runs: $AI_KIT_DIR's, this plugin's kit checkout's, then ~/.ai-kit's; None if none."""
     homes = [env.get("AI_KIT_DIR"), str(PLUGIN.parent.parent), os.path.join(os.path.expanduser("~"), ".ai-kit")]
     for home in homes:
-        if home:
-            tool = Path(home) / RESOLVER
+        for name in RESOLVERS if home else ():
+            tool = Path(home) / name
             if tool.is_file():
                 return tool
     return None

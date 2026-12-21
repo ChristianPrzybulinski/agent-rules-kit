@@ -172,6 +172,13 @@ class HelperTest(Stubbed):
         shutil.rmtree(self.kit)
         self.assertEqual(self.hp.resolver(self.env), KIT / "platform" / "tools" / "profile.py")
 
+    def test_a_kit_from_before_the_rename_is_found_under_platforms(self):
+        """KIT-122: the plugin may be updated before ~/.ai-kit, whose tools are then still under platforms/."""
+        self.set_view(spec_root="specs")
+        (self.kit / "platform").rename(self.kit / "platforms")
+        self.assertEqual(self.hp.resolver(self.env), self.kit / "platforms" / "tools" / "profile.py")
+        self.assertEqual(self.hp.view(str(self.project), self.env, "s1")["spec_root"], "specs")
+
     def test_stacks_of_matches_folders_by_prefix(self):
         found = {"stacks": {".": "docs", "client": "godot", "server": ["java", "python"]}}
         self.assertEqual(self.hp.stacks_of(found, "client/a.gd"), {"docs", "godot"})
