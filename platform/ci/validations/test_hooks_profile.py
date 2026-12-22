@@ -236,6 +236,15 @@ class LintHookTest(Stubbed):
         self.assertIn("stub check_spec.py on specs", result.stderr)
         self.assertEqual(self.edit("docs/spec/features/FEAT-001.md").returncode, 0, "docs/spec is not the spec here")
 
+    def test_the_spec_check_of_a_kit_from_before_the_rename_runs(self):
+        """KIT-122: a kit older than 19 keeps its tools under platforms/ beside a platform/ folder with other files."""
+        self.set_view("specs")
+        (self.kit / "platform").rename(self.kit / "platforms")
+        (self.kit / "platform" / "loop-config").mkdir(parents=True)
+        result = self.edit("specs/features/FEAT-001.md")
+        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+        self.assertIn("stub check_spec.py on specs", result.stderr)
+
     def test_gd_files_are_linted_only_in_a_godot_folder(self):
         self.set_view(stacks={".": "docs", "client": "godot"})
         linted = self.edit("client/player.gd")
