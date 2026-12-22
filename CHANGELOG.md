@@ -6,7 +6,7 @@ This file keeps the current major version. Older ones are in the [GitHub release
 
 ## [Unreleased]
 
-Next release: MAJOR (a layout change).
+## [19.0.0] - 2026-12-22
 
 ### Changed
 - **Breaking (KIT-122):** the folder `platforms/` is now `platform/`, the name the review loop uses too; `ci/`, `kits/` and `tools/` keep their content and `platform/` is the only one of the two that holds files. Deprecated: `platforms` stays as a tracked link to `platform`, so an installed `~/.ai-kit/platforms/...` path keeps working after a refresh, and the plugin's hooks find a kit not yet refreshed under the old name; a later major release removes it.
