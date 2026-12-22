@@ -22,7 +22,7 @@ Time spent: [hours]
 
 ## Decision proposal
 
-[the proposed decision id and a one-sentence proposal, or `none`]
+[`[PROPOSAL]` the choice in one sentence, over the alternative, with its evidence; or `none`]
 
 ## Discard / keep
 

@@ -10,8 +10,6 @@ allowed-tools: [Read, Grep, Glob, Bash, exec, Edit]
 
 # SDD lane: Spike
 
-`sdd.documents: single`: `../sdd-constitution/references/single-document.md` overrides.
-
 Process: `../sdd-constitution/references/sdd-process.md`. Report template: `../../templates/doc-spike-report.md`.
 
 ## 1. Qualify
@@ -25,7 +23,7 @@ Ask about feel (motion, camera, feedback, UI) or feasibility (a load-bearing `sd
 - `git switch -c spike/<topic>` from updated `main`.
 - `max-days` defaults to 2 and never exceeds 2.
 - Record the question and the end date in an empty first commit: `git commit --allow-empty -m 'chore(spike): open spike/<topic>, question: ..., ends YYYY-MM-DD'`. Add no files; leave `docs/spec/` untouched.
-- Deliver to the spike's issue with a tracker, otherwise its NEED (create through `sdd-intake` if absent).
+- Deliver to the spike's issue, or the project's collaboration folder with `tracker: none` (recorded through `sdd-intake` if absent).
 
 ## 3. Rules while spiking
 
@@ -35,12 +33,12 @@ Ask about feel (motion, camera, feedback, UI) or feasibility (a load-bearing `sd
 
 ## 4. Deliver
 
-- Post a GIF, video or screenshot set and the filled `doc-spike-report.md` on the spike's issue; without a tracker, keep them in the project's collaboration folder and cite them in the NEED's Evidence. Never put them under `docs/spec/`.
+- Post a GIF, video or screenshot set and the filled `doc-spike-report.md` where § 2 says, never under `docs/spec/`.
 - Never open a PR from `spike/<topic>`. If media hosting forces a PR, open it as a draft titled `spike: <topic> (do not merge)` and close it unmerged right after the report.
-- When a product choice emerged, write a proposed decision record from `../../templates/spec-decision.md` with `status: proposed`; the user opens it as a normal docs PR.
+- A product choice that emerged is one `[PROPOSAL]` line with its evidence in the report; its FEAT takes it into `## Decisions`. Only a choice that binds several features is a proposed ADR (`../../templates/spec-decision.md`), in a docs PR the user opens.
 
 ## 5. Close the lane
 
-The spike branch never merges to `main`. After the report, ask the user to either delete it (`git branch -D spike/<topic>` and `git push origin --delete spike/<topic>` are the user's commands, never yours) or re-implement the kept idea through the chain: the NEED it served (or a new one from `sdd-intake`) cites the report as Evidence, and its keep list is the input to `sdd-specify`.
+The spike branch never merges to `main`. After the report, ask the user to either delete it (`git branch -D spike/<topic>` and `git push origin --delete spike/<topic>` are the user's commands, never yours) or re-implement the kept idea through the chain: the issue it served (or a new one from `sdd-intake`) links the report, and its keep list is the input to `sdd-specify`.
 
-Done when: the question has a measured answer, the report and media are posted, any decision is a proposed decision record, and the spike branch is deleted or scheduled for re-implementation.
+Done when: the question has a measured answer, the report and media are posted, any product choice is a proposal line in it, and the spike branch is deleted or scheduled for re-implementation.

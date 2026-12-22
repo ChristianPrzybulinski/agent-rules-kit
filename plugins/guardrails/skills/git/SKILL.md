@@ -21,7 +21,7 @@ Resolve the project profile first (`../session/references/project-profile.md`): 
 ## 2. Keep incomplete work safe
 
 - Merge incomplete behavior only behind a flag defaulting off and recorded in the FEAT.
-- A flag continuously on for more than 30 days creates a `DEBT-nnn` removal item.
+- A flag continuously on for more than 30 days creates a removal item (skill `sdd-implement` § 3).
 - Security or integrity rules never hide behind a flag.
 
 ## 3. Commit atomically

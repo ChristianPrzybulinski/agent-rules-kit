@@ -5,7 +5,7 @@ kind: detail
 
 # Cross-session audit
 
-The `audit` mode turns many sessions into a short list of memory and rule actions. It reads the extract that `platforms/tools/session_audit.py` writes and the memory files, never a raw transcript.
+The `audit` mode turns many sessions into a short list of memory and rule actions. It reads the extract that `platform/tools/session_audit.py` writes and the memory files, never a raw transcript.
 
 ## Inputs
 

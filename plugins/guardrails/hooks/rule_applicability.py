@@ -91,7 +91,7 @@ def render_rule(path: Path, profile: dict, receivers: set[str], version: str) ->
                 index += 1
             output.extend(f"  - {json.dumps(glob)}" for glob in effective_globs(path.stem, globs, profile, receivers))
     output.append(f"<!-- agent-rules-kit: generated from plugins/{PLUGIN.name}/rules/{path.name} by"
-                  f" platforms/tools/sync-project.sh; kit {version}; do not edit -->")
+                  f" platform/tools/sync-project.sh; kit {version}; do not edit -->")
     return "\n".join(output + lines[end + 1:]) + "\n"
 
 

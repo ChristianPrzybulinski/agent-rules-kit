@@ -54,5 +54,5 @@ body:
     id: doctor
     attributes:
       label: doctor.sh output
-      description: For an install or refresh problem, the output of `~/.ai-kit/platforms/tools/doctor.sh`.
+      description: For an install or refresh problem, the output of `~/.ai-kit/platform/tools/doctor.sh`.
       render: text

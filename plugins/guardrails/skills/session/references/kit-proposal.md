@@ -47,4 +47,4 @@ The issue records a proposal, not approval to implement it. Ask about implementa
 
 ## Close accepted work
 
-An accepted proposal is a separate kit outcome and follows the kit's `.github/CONTRIBUTING.md`, `platforms/tools/check.sh`, `CHANGELOG.md` and `VERSION`.
+An accepted proposal is a separate kit outcome and follows the kit's `.github/CONTRIBUTING.md`, `platform/tools/check.sh`, `CHANGELOG.md` and `VERSION`.

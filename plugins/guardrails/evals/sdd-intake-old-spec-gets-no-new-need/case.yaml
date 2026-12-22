@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: sdd-intake-old-spec-gets-no-new-need
+context:
+  scaffold_script: fixture.sh

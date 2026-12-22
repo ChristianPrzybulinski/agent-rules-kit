@@ -7,9 +7,9 @@ pr: ""
 created: "YYYY-MM-DD"
 updated: "YYYY-MM-DD"
 ---
-<!-- The FEAT of the FEAT-only flow (sdd.flow: feat-only, the tooling preset; KIT-100), created by sdd-plan from the
-     request itself: no NEED and no REQ. The project's rules, skills and code are its spec, so the acceptance criteria
-     hold this delivery's rules, each with the command that proves it. The id takes sdd.id_prefix.feature (FEAT, or a
+<!-- The FEAT of the FEAT-only flow (sdd.flow: feat-only, the tooling preset), created by sdd-plan from the request
+     itself. It has no requirement record: the acceptance criteria hold this delivery's rules, each with the command
+     that proves it. The id takes sdd.id_prefix.feature (FEAT, or a
      project's own such as KIT). One FEAT is one item: one issue and one PR (pr_unit: feat), and with
      sdd.task_table: false it has no ## Tasks table. Under sdd.record_when: big-change only a big change gets one.
      status: proposed while sdd-plan drafts it, planned after a clean full-scope sdd-check; then spec_trace.py
@@ -35,7 +35,7 @@ updated: "YYYY-MM-DD"
 
 ## Acceptance criteria
 <!-- The rules of this delivery. Each row names the command whose output proves it; sdd-check C8 reads every Scope
-     line against a row and every row against its Proof. There is no Proves column: there are no REQs. -->
+     line against a row and every row against its Proof. -->
 
 | ID | Given | When | Then | Proof |
 |---|---|---|---|---|

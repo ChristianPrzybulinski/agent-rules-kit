@@ -17,10 +17,10 @@ An outdated document is worse than a missing one: the agent trusts it. Written a
 | exported GDScript/autoload script | `##` docstring above `class_name`, `@export`, signals |
 | user-visible behavior | `CHANGELOG.md` `Unreleased` section |
 | client↔server contract message | protocol doc + example + `protocol_version` if incompatible |
-| a contract (endpoint, message, event, job, file layout, table or migration, content key, config), with `docs/spec/enablers/` | its row in the owning ENB's Provided contracts (and `providesApis`), or Required contracts on the consumer side, in the same PR; then `spec_trace.py enablers --feat FEAT-nnn` (C18, C19) and `spec_trace.py generate` |
-| decision with trade-off | local: FEAT with rationale, alternatives and approval; macro architecture: ADR (`sdd-plan` § 5) |
+| decision with trade-off | the FEAT's Decisions, with the reason, the alternative and the approval; an architecture choice that binds several features: ADR (`sdd-plan` § 5) |
 | feature status | status, history and frontmatter of `docs/spec/features/FEAT-xxx.md` |
-| assumed debt | `single`: FEAT Debt, shared issue across FEATs; `split`: DEBT file. Keep triggers, proof and old DEBT links. |
+| assumed debt | the FEAT's `## Debt` with its cost, trigger and proof of payment; an issue when several features share it |
+| a record an older spec still keeps as a file (journey, process, enabler, debt) | that file, in the same PR (skill `sdd-constitution`, reference `single-document.md` § Old records) |
 
 ## Javadoc / docstring
 
@@ -53,5 +53,5 @@ With `sdd.doc_structure.enabled: true`, `check_docs_structure.py` (the kit's, ru
 
 - PR ready → run the checklist above; an applicable item without an update → PR is not ready.
 - Before closing → search for the old command, name or version, resolve relative links and run the documentation/project checks; grep or run every command, flag, path and symbol the changed text names, and replace a count that will drift (tests, rows, files) with the command that derives it.
-- Doc contradicts code → code wins; fix the doc in the current PR (or record debt in the project's selected layout if it's large).
+- Doc contradicts code → code wins; fix the doc in the current PR (or record the debt if it is large).
 - Long chat explanation of how something works → candidate for `knowledge/` or `docs/`; do not leave it only in the conversation.

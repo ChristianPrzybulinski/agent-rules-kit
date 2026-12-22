@@ -10,15 +10,13 @@ allowed-tools: [Read, Glob, Grep, Edit, Bash, exec]
 
 # SDD 6 — Implement
 
-`sdd.documents: single`: `../sdd-constitution/references/single-document.md` overrides.
-
 Process: `../sdd-constitution/references/sdd-process.md`. Profile: § 1. Another context gives the verdict (skill `review`). Load path rules (`code.md`, `tests.md`, stack rules) with files; steps name their references.
 
 ## 1. Take the FEAT and the mode
 
 Resolve the project profile first (`../session/references/project-profile.md`): `spec_root`, `sdd` (`flow`, `task_table`, `pr_unit`, `commits_by`, `tracker`), `stacks`, `tests`, `quality` and `evidence` (`visual_approval`).
 
-When `sdd.flow: feat-only` and `sdd.task_table: false`, use `references/feat-only.md` before the row instructions below. Its single delivery reuses § 2's test, self-check and review gates; do not create NEEDs, REQs, task rows or wave bookkeeping to satisfy this skill.
+When `sdd.flow: feat-only` and `sdd.task_table: false`, use `references/feat-only.md` before the row instructions below. Its single delivery reuses § 2's test, self-check and review gates; do not create rules, task rows or wave bookkeeping to satisfy this skill.
 
 Read the FEAT once: Scope, acceptance criteria (CA), Plan and Decisions. In the full flow also read Tasks and the listed REQs' Verification, then select the mode and ready rows with `references/task-rows.md`. Worktree policy: `references/worktrees.md`.
 
@@ -28,7 +26,7 @@ Read the FEAT once: Scope, acceptance criteria (CA), Plan and Decisions. In the 
 2. Red (`references/tdd.md`): write the test from the REQ's example or counterexample, or the row's CA, before the code. Run it and keep the failing line: it fails for the right reason (the missing behavior), not an import, typo or fixture error. Exceptions, named in the PR's `## Red`: a characterization test of existing behavior (`references/characterization.md`), or a manual proof with why no honest test exists.
 3. Green: the smallest change on the YAGNI ladder (`references/coding.md` § 2), in the layer the Plan names; stack detail in `references/godot/README.md`, `references/java/README.md` or `references/assets.md`.
 4. Refactor with the tests green; no behavior change.
-5. Prove: run locally only the TDD loop (the row's Proof and the unit and integration tests covering the changed files) and the linters; CI runs the rest on the pushed head (`references/test-gates.md` § 3). Run a stack's recipe (`test`, `lint`, `boot`, `verify`) from the kit's just module for the folder's stack in the project profile, `just -f "$KIT/platforms/kits/just/<stack>.just" -d <folder> <recipe>`; the project keeps no justfile (`references/recipes.md`, KIT-085). A failure with no named cause goes to skill `investigate` before any fix.
+5. Prove: run locally only the TDD loop (the row's Proof and the unit and integration tests covering the changed files) and the linters; CI runs the rest on the pushed head (`references/test-gates.md` § 3). Run a stack's recipe (`test`, `lint`, `boot`, `verify`) from the kit's just module for the folder's stack in the project profile, `just -f "$KIT/platform/kits/just/<stack>.just" -d <folder> <recipe>`; the project keeps no justfile (`references/recipes.md`, KIT-085). A failure with no named cause goes to skill `investigate` before any fix.
 6. Self-check: `references/task-pr.md` § Self-check.
 7. Deliver: commit (`commits_by`), open the PR with `## Red`, the `proof` block and the executor line (`references/task-pr.md`), and record the PR on the FEAT issue. In the full flow keep the row doing until delivery is verified; a row PR uses `Refs`, never closes the shared FEAT issue. FEAT-only follows its route for closure.
 
@@ -43,7 +41,7 @@ Read the FEAT once: Scope, acceptance criteria (CA), Plan and Decisions. In the 
 
 - The spec is ambiguous, contradicts a decision, or the Files cell cannot hold the change: stop, mark that row blocked with `[BLOCKER] <one line>` and its row id on the FEAT issue, and take an independent ready row. Never infer that all rows are blocked from the shared issue. The architect fixes the spec or answers, then re-hands the row; never invent a workaround.
 - A planned red intermediate state (expand/contract, a failing test committed before its fix) lives only on the task branch, with the commit body naming the undo; `main` never receives it.
-- Incomplete work merges only behind a recorded flag that defaults off; a flag on for more than 30 days creates a `DEBT-nnn` removal item. Security and integrity rules never hide behind a flag.
+- Incomplete work merges only behind a recorded flag that defaults off; a flag on for more than 30 days creates a removal item: a line in the FEAT's `## Debt`, or an issue when several features share the flag. Security and integrity rules never hide behind a flag.
 
 ## 4. Run a wave in parallel
 
@@ -52,7 +50,7 @@ Full-flow feat mode runs the FEAT wave by wave: `references/parallel-waves.md` (
 ## 5. Close
 
 - Each choice the spec did not fix gets one line in the FEAT's `## Decisions`: `YYYY-MM-DD T<n> (<PR>): chose X over Y because Z`; the action log stays in the PR body.
-- Update CHANGELOG, README and API docs in the same PR (`references/living-docs.md`; a new dependency: `references/dependency-search.md`); a PR that changes a contract updates its ENB catalog row when the project keeps `docs/spec/enablers/`.
+- Update CHANGELOG, README and API docs in the same PR (`references/living-docs.md`; a new dependency: `references/dependency-search.md`).
 - Never push to `main`, force-push, rebase or merge your own PR. In the full flow, after each row merges with its proofs green, use `TRACE mark-done` with the row id and merged PR; record other row transitions with evidence in History. After the FEAT's last row merges, `sdd-review` closes the FEAT and its issue.
 
 Done when: each delivery item's test failed first (or `## Red` names the exception), each Proof and DoD command passes with literal output in its PR, every diff stays inside Files plus declared widenings, each row has its PR or blocker recorded with evidence, and incomplete merged behavior is flagged with expiry handling.

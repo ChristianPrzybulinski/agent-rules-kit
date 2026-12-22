@@ -1,109 +1,107 @@
 ---
 id: FEAT-000
-title: "[Short infinitive title: Authenticate player]"
+title: "[One actor and goal: Recover a lost password]"
 status: proposed
-requirements: []
-processes: []
-depends_on: []
-scope: []
-milestone: null
-evidence: []
-flag: null
 issue: ""
-owner: "[product]"
+requirements: [REQ-F-000]
+depends_on: []
+flag: null
 created: "YYYY-MM-DD"
 updated: "YYYY-MM-DD"
 ---
-<!-- Created by sdd-plan from a refined NEED, or from the request itself under sdd.needs: false: a FEAT is one use case,
-     one actor and one goal, for the project's life, never a bucket. `processes` names the process steps it realizes
-     (PROC-nnn, PROC-nnn S<a>–S<b>, PROC-nnn S<n> or PROC-nnn A<n>; one process holds the use cases of N FEATs) and
-     `enablers` the ENBs it changes; a version block that serves another step, cites a REQ only other steps cite or
-     names another ENB fails spec_trace.py check (the anti-bucket rule).
-     ## Versions holds one block per project version (release.versioning: semver → `### 0.3.0`, milestone → `### M5`;
-     a greybox and its polish are two blocks, `### 0.3 greybox` and `### 0.3 polish`). Each block holds its Status,
-     its Scope delta, its Plan delta, its task rows and its Closure; only the last block is open, every earlier one is
-     delivered or cancelled, and the FEAT's `status` is the last block's. A block above sdd.max_feat_tasks rows fails
-     check_spec.py: the rest goes to the next block. Once a block reaches planned, a new or amended REQ goes to the next
-     block, and a row is added only for a defect or a missing step of a REQ in its Scope, with a History line that
-     says which; an approved decision naming the FEAT may admit a REQ or row through a History line naming both
-     (sdd-check C17; accepted REQs count as Scope). Task row ids continue across blocks and are never reused.
-     status: proposed while sdd-plan drafts it, planned after a clean full-scope sdd-check; in-progress is derived once a
-     task row of the last block is doing or done (with a canonical issue, row states carry execution/merge evidence;
-     legacy task issues and tracker: none TASK files retain derived states), and status --write records that move in History whichever row moved it, in the frontmatter and
-     the block's Status line;
-     validated is written by sdd-review and delivered by sdd-release (or sdd-review under release: merge), through
-     spec_trace.py with their History line; clarified remains only on FEATs written before the NEED flow. Never
-     edit status by hand.
-     Register (skills/sdd-constitution/references/sdd-process.md, Register): technical documentation: Plan, contracts,
-     data, assets and tasks, with links to the functional layer; it cites a REQ and never restates its rule. -->
+<!-- The one document of a use case, for the project's life (skills/sdd-constitution/references/single-document.md says
+     what each section holds). sdd-specify creates it as `proposed` with Problem and Scope; sdd-clarify adds Rules and
+     scenarios; sdd-plan adds the criteria, Decisions and Plan and sets `planned`; the later states are derived, never
+     typed. Under sdd.flow: feat-only use spec-feature-lite.md. The id takes sdd.id_prefix.feature.
+     Delete a section or a comment that holds nothing. -->
 
 # FEAT-000 — [Title]
 
-## Problem / value
+## Problem
 
-[One line, then the NEED it delivers: `NEED-nnn`. The full problem, Situations and scope live in the NEED.]
+[FACT] [Who needs what and what happens today. Quote the request where its wording matters, with its source and date.]
+
+- Triage: [improvement | new | platform], [pillar P<n> or —], size [S | M | L], priority [now | next | later]. Confirmed by [name, date].
+- Outcome: [what the actor can do or see, the sign that it worked, the feeling it gives].
+
+### Situations
+
+| # | Who | When | Expects |
+|---|---|---|---|
+| S1 | [actor] | [one that goes right] | [visible result] |
+| S2 | [actor] | [one that goes wrong] | [visible result] |
 
 ## Scope
 
-- Use case: [the actor] [the goal], one actor and one goal.
-- [the REQs this use case implements across its versions, new or amended: `REQ-F-nnn`]
+- Use case: [the actor] [the goal].
+- [What this feature changes.]
+- Out of scope: [what, why, and where it goes].
+- Constraints: [deadline, budget, licence, platform, must-not].
 
-## Out of scope
+## Rules and scenarios
+<!-- Product language: what the actor sees and the values they experience, never how the code does it. One record per
+     rule (references/embedded-records.md); a rule another FEAT owns is linked, not copied. A non-functional rule uses
+     type: non-functional with category, metric, target and measurement; a target nobody measured is [HYPOTHESIS]. -->
 
-- [REQs or parts left to another FEAT, and which]
+### REQ-F-000
+
+```spec-record
+record: requirement
+id: REQ-F-000
+title: "[The rule in a few words]"
+type: functional
+status: proposed
+priority: must
+features: [FEAT-000]
+source: "[request or issue, date]"
+created: "YYYY-MM-DD"
+```
+
+The system must [observable behavior], when [condition], for [actor].
+
+| Value | Meaning | Tunable |
+|---|---|---|
+| [number or formula] | [what the actor experiences] | [`fixed`, or <min>–<max> <unit> and where it is tuned] |
+
+- Example: [state → action → visible result].
+- Counterexample: [invalid state, refusal or failure → expected result].
+- Mock: [path product approved, for a screen].
+
+### Scenario: [name]
+
+1. [Who does what] → [what they get back, and when] (REQ-F-000).
+2. [Next step.]
+- Otherwise, [another outcome of step n] → [what happens].
 
 ## Acceptance criteria
-<!-- Technical: what the delivery's tests prove (contract, unit, integration, e2e). The functional criteria are the REQs'
-     Verification; each row cites the REQ ids it proves, and every REQ in Scope is proved by at least one row. -->
+<!-- Each row proves one or more rules and does not restate them; every rule has a row. -->
 
 | ID | Given | When | Then | Test type | Proves |
 |---|---|---|---|---|---|
 | CA-1 | [initial state] | [action] | [observable result] | unit / integration / contract / e2e | REQ-F-000 |
-| CA-2 | [sad path: invalid input / no permission / timeout] | | | | REQ-F-000 |
+| CA-2 | [sad path: invalid input, no permission, timeout] | | | | REQ-F-000 |
 
-## Linked requirements
+## Decisions
+<!-- Choices about this feature, product or technical. One that binds several features is an ADR (spec-decision.md). -->
 
-- `REQ-F-000` — [title]
-- `REQ-NF-000` — [title]
-
-## Relations
-
-- Depends on: [FEAT-xxx or —]
-- Conflicts/overlaps: [—]
-- Related legacy: [path in the archive, if any — `[FACT]` only if verified]
-- Evidence: [frontmatter `evidence` IDs → `docs/legacy/evidence.md#e01`]
-
-## Open questions
-
-- [NEEDS CLARIFICATION: ...]
+- [DECISION] YYYY-MM-DD [choice] over [alternative], because [reason]. Approved by [who]; reopens when [condition].
 
 ## Plan
-<!-- filled by sdd-plan: one ### section per name in spec.md sdd.plan_sections, in this order (Risks and Tests always);
-     each holds its content or one line "— <why it does not apply>". Task cells point to "Plan § <section>". It is the
-     use case's current design: a version block's Plan delta says which sections that version changed. -->
+<!-- One ### section per name in sdd.plan_sections, in that order; Tests and Risks always. A section that does not
+     apply is one line: — <why>. Task cells point here instead of restating it. -->
 
 ### Design
-<!-- cites each process state the FEAT implements (PROC-nnn and the state) and what holds it. With docs/spec/enablers/,
-     it ends with the walk table | Step | REQ | ENB contract | Task |: each step or REQ to the ENB contract that
-     carries it, Task filled by sdd-tasks (skill sdd-plan § 4; sdd-check C18). -->
 
 ### Contract
-<!-- with docs/spec/enablers/: cite each contract as its catalog row ENB-nnn:<contract> and list those ENBs in the
-     frontmatter `enablers`; state only the change (sdd-check C19). -->
+<!-- Each message, endpoint, event or shared schema this feature changes: its file, the change, who else reads it. -->
 
 ### Data
-<!-- one line per tunable of the FEAT's REQs (Tunable not `fixed`): REQ and value, range and unit, and its exposure
-     (content key, config entry or debug control); sdd-check C14. -->
+<!-- Schema and migrations, and where each tunable value of the rules lives (content key, config entry, debug control). -->
 
 ### UI
 
 ### Assets
-<!-- only when sdd.plan_sections lists Assets (off by default): one row per asset the delivery needs before the cut;
-     Kind with its frame count or duration, Source made / licensed / legacy with its path or URL, License, Serves a
-     REQ id or the REQ mock it matches. -->
-
-| Asset | Kind | Source | License | Serves |
-|---|---|---|---|---|
+<!-- Only when sdd.plan_sections lists it: | Asset | Kind | Source | License | Serves |. -->
 
 ### Flag
 
@@ -116,39 +114,30 @@ updated: "YYYY-MM-DD"
 ### Dependencies
 
 ## Versions
-<!-- one ### block per project version, oldest first; a released block is frozen history and may fold to its Status,
-     Scope and Closure lines plus the release tag. -->
+<!-- One ### block per project version (release.versioning), oldest first; only the last block is open, and the FEAT's
+     status is its status. A later delivery of this use case is the next block. Task row ids continue across blocks. -->
 
-### [0.1.0, or M1 under release.versioning: milestone]
+### [0.1.0]
 
 Status: proposed
-Scope: [what this version adds or changes, on one line: REQ-F-000 (new) · REQ-F-001 (amended) · ENB-000:<contract>]
+Scope: [the rules this version adds or changes: REQ-F-000 (new)]
 
 #### Plan delta
 
-- [the Plan sections this version changes, or "— first version: the whole Plan"]
+- [the Plan sections this version changes; — for the first one]
 
 #### Tasks
-<!-- filled by sdd-tasks in a spec PR, tracked once approved or merged. All GitHub Item cells name the same FEAT issue.
-     Status is recorded per row with evidence, mark-done for completion; the shared issue never overwrites it.
-     Legacy task issues and tracker: none TASK files retain derived states. Item is — until tracking is linked.
-     A set of items that share one form (species references, move handlers, quests) is one row, or one per group sharing a
-     contract, never one per item (skill sdd-tasks § 2). -->
+<!-- sdd-tasks. Every Item names the FEAT's one issue; — until it is cut. -->
 
 | ID | Task | Files | Proof of completion | Covers | Depends on | Status | Complexity | Model | Wave | Item |
 |---|---|---|---|---|---|---|---|---|---|---|
 
 #### Closure
-<!-- written by sdd-review on main after the block's last row merges, before spec_trace.py validate: Main commit, rows
-     for the task proofs, the lint, the changed-input checks, each REQ-NF measurement and the missing-test rows filed,
-     outcome, retro -->
+<!-- sdd-review, on main, after the last row merges: commit, commands and results, measured non-functional rules. -->
 
-## Decisions
-<!-- one line per choice the spec did not fix, written when its task closes: YYYY-MM-DD T<n> (<PR>): chose X over Y because Z. New [DECISION] lines of this spec go here; Open questions keeps only open questions. The action log stays in the PR body. -->
-
-## Audit
-<!-- filled by the calling session from the sdd-check report (or a FEAT-000.checklist.md file) -->
+## Debt
+<!-- Only when a shortcut was accepted: what, its cost, what forces the payment, the proof that pays it. -->
 
 ## History
 
-- YYYY-MM-DD plan: created from NEED-nnn.
+- YYYY-MM-DD specify: created from [issue].

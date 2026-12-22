@@ -10,7 +10,7 @@ allowed-tools: [Read, Grep, Glob, Bash, exec, Edit]
 
 # Docker hosts
 
-Operations on a running or remote Docker host. The file rules for Compose files, `Dockerfile*` and `.env.example` are rule `docker.md`, loaded with those files; a service's configuration design (Twelve-Factor) is skill `sdd-plan`, reference `twelve-factor.md`. A repository without a Compose file starts from `~/.ai-kit/platforms/kits/docker/compose.yml`, whose PostgreSQL service preloads `pg_stat_statements`. Compose CLI facts: `references/compose-v2-vs-v5.md`.
+Operations on a running or remote Docker host. The file rules for Compose files, `Dockerfile*` and `.env.example` are rule `docker.md`, loaded with those files; a service's configuration design (Twelve-Factor) is skill `sdd-plan`, reference `twelve-factor.md`. A repository without a Compose file starts from `~/.ai-kit/platform/kits/docker/compose.yml`, whose PostgreSQL service preloads `pg_stat_statements`. Compose CLI facts: `references/compose-v2-vs-v5.md`.
 
 ## 1. Start and inspect
 

@@ -5,13 +5,13 @@ kind: detail
 
 # Playtest record
 
-Under `sdd.passes: [greybox, polish]` (KIT-094) a new mechanic is one FEAT with two version blocks, `### <version> greybox` then `### <version> polish` (skill `sdd-plan` § 3). The greybox block is accepted by a playtest, not by captures: placeholder art has no mock, so `evidence.visual_approval` and row rule j do not apply to its rows (skill `review` § 2, `../../sdd-tasks/references/row-checks.md`). With `passes: []`, the default, nothing here applies.
+Under `sdd.passes: [greybox, polish]` a new mechanic is one FEAT with two version blocks, `### <version> greybox` then `### <version> polish` (skill `sdd-plan` § 2). The greybox block is accepted by a playtest, not by captures: placeholder art has no mock, so `evidence.visual_approval` and row rule j do not apply to its rows (skill `review` § 2, `../../sdd-tasks/references/row-checks.md`). With `passes: []`, the default, nothing here applies.
 
 ## When and who
 
 - After the greybox block's last row merged and the closure scripts pass on `main` (SKILL §§ 1–3), before `validate` without `--check`.
 - The owner alone plays the build of the closure commit, locally or on the test environment. A reviewer, an agent or a friends' session never signs it; a friends' playtest is release acceptance (skill `sdd-release` § 4).
-- The owner judges the rules and the feel against the REQs' tunable values; placeholder art is expected and is no finding.
+- The owner judges the rules and the feel against the rules' tunable values; placeholder art is expected and is no finding.
 
 ## The line
 
@@ -27,9 +27,9 @@ Fields: the date, `playtest:`, the block's heading name, the closure commit, the
 
 | Outcome | Then |
 |---|---|
-| `go` | `validate` the greybox block. `check_spec.py` (KIT-096) accepts a polish block only once every earlier block is delivered: under `release: merge` `validate` delivers the greybox block at once; under `release: manual` it stays `validated` until `sdd-release` delivers it, whose § 4 acceptance is this line (no second playtest, no captures), and only then is the polish block added, written and cut (skill `sdd-tasks` § 1) |
-| `retune` | new values inside each tunable's range need no spec change: a task row in the greybox block names the REQ and the values (a defect of its feel, with its History line), and the owner plays again once it merges |
-| `rule` | a rule or a range is wrong: `sdd-clarify` amends the REQ, and the block does not validate until a later play says `go`, or the owner cancels it |
+| `go` | `validate` the greybox block. `check_spec.py` accepts a polish block only once every earlier block is delivered: under `release: merge` `validate` delivers the greybox block at once; under `release: manual` it stays `validated` until `sdd-release` delivers it, whose § 4 acceptance is this line (no second playtest, no captures), and only then is the polish block added, written and cut (skill `sdd-tasks` § 1) |
+| `retune` | new values inside each tunable's range need no spec change: a task row in the greybox block names the rule and the values (a defect of its feel, with its History line), and the owner plays again once it merges |
+| `rule` | a rule or a range is wrong: `sdd-clarify` amends the rule, and the block does not validate until a later play says `go`, or the owner cancels it |
 
 ## Checks
 

@@ -19,7 +19,7 @@ Pin what legacy or ported code does today, so a refactor or rebalance must chang
 - Add values where truncation and rounding diverge.
 - Inject a fixed RNG seed or sequence; sample a distribution only when the formula cannot be read.
 - Put tables in `src/test/resources/characterization/<rule>.csv`; use JUnit `@CsvFileSource` above five cases.
-- Preserve surprising behavior with `// CHARACTERIZATION: current behavior, not validated as correct` and link a `DEBT-xxx` when relevant.
+- Preserve surprising behavior with `// CHARACTERIZATION: current behavior, not validated as correct` and name the FEAT's Debt line or the issue when one exists.
 
 ## 3. Prove the baseline
 

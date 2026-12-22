@@ -13,7 +13,7 @@ sources:
 
 - Commit `*.uid`: since Godot 4.4 the editor writes one next to every script and other non-resource file; a missing or stale UID breaks `uid://` references.
 - Commit `*.import` always; never commit `.godot/` (the machine-local import cache).
-- `*.translation` is generated on import from the string-table source and is ignored by `platforms/kits/godot/.gitignore`; the source CSV/PO is what gets committed.
+- `*.translation` is generated on import from the string-table source and is ignored by `platform/kits/godot/.gitignore`; the source CSV/PO is what gets committed.
 
 ## Handling
 

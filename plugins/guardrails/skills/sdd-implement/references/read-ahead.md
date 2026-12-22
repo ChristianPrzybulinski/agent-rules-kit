@@ -42,8 +42,3 @@ Record each reader's wall time and, per implement launch, how long its slot stoo
 and compare the time to the first edit before and after.
 [HYPOTHESIS] KIT-009 expects the critical-path time per task to fall from about 10.8 to 6–7 min; no batch has
 measured it yet.
-
-## Example
-
-A review loop: a dispatch setting caps the readers running at once, and each reader writes one
-`.loop/context-<area>.md`, joined into `.loop/context.md`, which the implement prompt reads first.
