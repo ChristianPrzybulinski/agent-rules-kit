@@ -45,7 +45,7 @@ jobs:
         id: tool
         run: |
           set -euo pipefail
-          python3 "$AI_KIT_DIR/platform/ci/validations/changelog_fragments.py" --repo-dir . | tee "$RUNNER_TEMP/changelog.json"
+          python3 "$AI_KIT_DIR/platforms/ci/validations/changelog_fragments.py" --repo-dir . | tee "$RUNNER_TEMP/changelog.json"
           count="$(python3 -c 'import json, sys; print(len(json.load(open(sys.argv[1]))["fragments"]))' "$RUNNER_TEMP/changelog.json")"
           echo "fragments=$count" >> "$GITHUB_OUTPUT"
           if [ -n "$(git status --porcelain -- CHANGELOG.md changelog.d)" ]; then

@@ -74,7 +74,7 @@ class BotTemplates(unittest.TestCase):
             with self.subTest(template=name):
                 links = [i for i, s in enumerate(steps) if s.get("uses", "").startswith(ACTION)]
                 calls = [i for i, s in enumerate(steps)
-                         if f'python3 "$AI_KIT_DIR/platform/ci/validations/{tool}" {args}' in s.get("run", "")]
+                         if f'python3 "$AI_KIT_DIR/platforms/ci/validations/{tool}" {args}' in s.get("run", "")]
                 self.assertEqual(len(links), 1, "one spec-tools step")
                 self.assertEqual(len(calls), 1, f"one step that runs {tool} {args}")
                 self.assertLess(links[0], calls[0])

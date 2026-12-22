@@ -79,7 +79,7 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          python3 "$AI_KIT_DIR/platform/ci/validations/pr_gates.py" --config ".gates/$GATES_CONFIG" \
+          python3 "$AI_KIT_DIR/platforms/ci/validations/pr_gates.py" --config ".gates/$GATES_CONFIG" \
             --repo "$GATES_REPO_KEY" --pr "$PR_NUMBER" | tee "$GITHUB_STEP_SUMMARY"
       - name: Extract the proof commands for the caller's `proof` job
         id: commands
@@ -92,6 +92,6 @@ jobs:
         shell: bash
         run: |
           eof="proof-commands-$RANDOM$RANDOM"
-          python3 "$AI_KIT_DIR/platform/ci/validations/pr_gates.py" --config ".gates/$GATES_CONFIG" \
+          python3 "$AI_KIT_DIR/platforms/ci/validations/pr_gates.py" --config ".gates/$GATES_CONFIG" \
             proof-commands --repo "$GATES_REPO_KEY" --pr "$PR_NUMBER" > .proof-commands
           { echo "value<<$eof"; cat .proof-commands; echo "$eof"; } >> "$GITHUB_OUTPUT"

@@ -388,7 +388,7 @@ class LayeredGate(unittest.TestCase):
         calls = [line.strip() for step in job["steps"] for line in step.get("run", "").splitlines()
                  if re.match(r"\s*just ", line)]
         self.assertEqual(len(calls), 2, calls)
-        module = 'just -f "$AI_KIT_DIR/platform/kits/just/godot.just" -d .'
+        module = 'just -f "$AI_KIT_DIR/platforms/kits/just/godot.just" -d .'
         self.assertEqual(calls[0], f"{module} boot")
         self.assertTrue(calls[1].startswith(f"{module} --no-deps test "), calls[1])  # the import boot ran is not rerun
         self.assertRegex(calls[1], r"\|\s*tee\s+test-run\.log(?=\s|$)")  # the log the upload step keeps
@@ -412,7 +412,7 @@ class LayeredGate(unittest.TestCase):
                     for step in job["steps"]:
                         for line in step.get("run", "").splitlines():
                             if re.match(r"\s*just ", line):
-                                self.assertRegex(line.strip(), r'^just -f "\$AI_KIT_DIR/platform/kits/just/'
+                                self.assertRegex(line.strip(), r'^just -f "\$AI_KIT_DIR/platforms/kits/just/'
                                                                r'(godot|java)\.just" -d \. ')
         self.assertEqual(found, 4)  # ci-godot import-and-test and lint, ci-java build and dependency-check
 
@@ -429,6 +429,20 @@ class LayeredGate(unittest.TestCase):
         match = re.fullmatch(r"[0-9a-f]{40}  # v(\d+)\.(\d+)\.(\d+)", pins.pop())
         self.assertIsNotNone(match)
         self.assertGreaterEqual(tuple(int(part) for part in match.groups()), (15, 0, 0))
+
+    def test_a_template_step_reads_the_kit_from_the_folder_its_pin_has(self):
+        """KIT-122: AI_KIT_DIR is the kit at the commit the `uses:` line pins, so a step path and that line name the
+        same folder. `platform/` at a pin older than 19.0.0 is a file that does not exist."""
+        found = 0
+        for path in sorted(TEMPLATES.glob("*.yml")):
+            text = path.read_text(encoding="utf-8")
+            read = set(re.findall(r"\$AI_KIT_DIR/(platforms?)/", text))
+            if not read:
+                continue
+            found += 1
+            with self.subTest(workflow=path.name):
+                self.assertEqual(read, set(re.findall(r"agent-rules-kit/(platforms?)/ci/actions/", text)))
+        self.assertEqual(found, 5)
 
     def test_spec_lint_runs_the_kit_spec_tools_through_the_pinned_action(self):
         """KIT-081 stage 1: no template runs a copy of the spec tools in the project. spec-lint.yml and pr-contract.yml
@@ -449,7 +463,7 @@ class LayeredGate(unittest.TestCase):
             self.assertIn(".github/workflows/spec-lint.yml", triggers(validate)[event]["paths"])
         contract = load("pr-contract.yml", TEMPLATES)
         self.assertNotIn("script", triggers(contract)["workflow_call"]["inputs"])
-        self.assertTrue(all("$AI_KIT_DIR/platform/ci/validations/pr_gates.py" in s["run"]
+        self.assertTrue(all("$AI_KIT_DIR/platforms/ci/validations/pr_gates.py" in s["run"]
                             for s in steps(contract) if "pr_gates.py" in s.get("run", "")))
         spec_steps = yaml.safe_load((KIT / "platform/ci/actions/spec-tools/action.yml").read_text(encoding="utf-8"))
         structure = [s for s in spec_steps["runs"]["steps"] if "check_docs_structure.py" in s.get("run", "")]
