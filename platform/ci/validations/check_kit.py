@@ -1548,6 +1548,9 @@ else:
 # `just -f "<kit>/platform/kits/just/<profile>.just" -d <folder> <recipe>`, each defined by that module. Every pinned
 # just download in the templates is the same.
 JUST_MODULES = KIT / "platform" / "kits" / "just"
+# KIT-122: a template step reads the kit at the pinned commit, which has only `platforms/` before 19.0.0; the test
+# test_a_template_step_reads_the_kit_from_the_folder_its_pin_has keeps the step path and the pin's path the same.
+KIT_FOLDERS = ("platform", "platforms")
 JUST_RECIPE = re.compile(r"^@?([A-Za-z_][A-Za-z0-9_-]*)(?:[ \t]+[+*$]?[A-Za-z_][A-Za-z0-9_-]*(?:=(?:\"[^\"]*\"|'[^']*'|[^\s:\"']+))?)*[ \t]*:(?![=:])")  # sync_just.py RECIPE
 # `just [-f <file>] [-d <dir>] [--flag ...] <recipe>`: each option is a fixed letter and one quoted or bare word, so
 # every part has one parse and a line cannot backtrack exponentially.
@@ -1603,7 +1606,8 @@ for template, profile in TEMPLATE_PROFILES:
     bare = set()
     for options, name in calls:
         given = {flag: value.strip("\"'") for flag, value in JUST_OPTION.findall(options)}
-        if not given.get("f", "").endswith(f"/platform/kits/just/{profile}.just") or "d" not in given:
+        modules = tuple(f"/{folder}/kits/just/{profile}.just" for folder in KIT_FOLDERS)
+        if not given.get("f", "").endswith(modules) or "d" not in given:
             bare.add(name)
     for name in sorted(bare):
         fail(rel(template), f"runs just recipe '{name}' without -f naming the kit's {profile}.just and -d naming the"

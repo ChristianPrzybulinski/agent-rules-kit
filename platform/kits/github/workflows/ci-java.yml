@@ -2,7 +2,7 @@ name: ci-java
 
 # Reusable Java CI: the project copies this file to .github/workflows/ and calls it from its own
 # workflow (`uses: ./.github/workflows/ci-java.yml` — see README.md). Each step runs a recipe of the kit's java just
-# module with the project at the repository root, `just -f "$AI_KIT_DIR/platform/kits/just/java.just" -d . <recipe>`,
+# module with the project at the repository root, `just -f "$AI_KIT_DIR/platforms/kits/just/java.just" -d . <recipe>`,
 # the command skill sdd-implement runs for a developer, so both run the same recipe (KIT-074; KIT-085: no project
 # justfile). The spec-tools action exports AI_KIT_DIR, the kit at the commit it pins (KIT-081: no copy in the project). The `changes` job decides what
 # the diff needs: a docs-only diff skips build and tests, and dependency-check runs only when the
@@ -97,7 +97,7 @@ jobs:
       - name: Spotless + verify (the verify recipe; tests, JaCoCo, PITest in the domain module)
         env:
           MVN_FLAGS: -B -ntp
-        run: just -f "$AI_KIT_DIR/platform/kits/just/java.just" -d . verify
+        run: just -f "$AI_KIT_DIR/platforms/kits/just/java.just" -d . verify
       - name: Upload JaCoCo report
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
@@ -155,7 +155,7 @@ jobs:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
           MVN_FLAGS: -B -ntp
         # The recipe pins the plugin version: the mojo must support nvdApiKeyEnvironmentVariable.
-        run: just -f "$AI_KIT_DIR/platform/kits/just/java.just" -d . dependency-check
+        run: just -f "$AI_KIT_DIR/platforms/kits/just/java.just" -d . dependency-check
       - name: Save dependency-check NVD data
         # Save even when the gate fails on a real CVE: the full NVD sync costs
         # up to ~4h on a cold cache (13,987 s measured) and a red run must not throw it away.

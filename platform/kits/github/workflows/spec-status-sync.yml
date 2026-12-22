@@ -47,7 +47,7 @@ jobs:
           GH_TOKEN: ${{ secrets.PR_BOT_TOKEN }}  # gh api reads the task issues and the pull requests that close them
         run: |
           set -euo pipefail
-          python3 "$AI_KIT_DIR/platform/ci/validations/spec_trace.py" sync-status --write | tee "$RUNNER_TEMP/sync.txt"
+          python3 "$AI_KIT_DIR/platforms/ci/validations/spec_trace.py" sync-status --write | tee "$RUNNER_TEMP/sync.txt"
           if [ -n "$(git status --porcelain -- docs/spec)" ]; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
           else
