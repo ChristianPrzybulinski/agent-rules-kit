@@ -67,7 +67,7 @@ jobs:
           persist-credentials: false  # the API reads below pass GATES_TOKEN as GH_TOKEN
       # Python 3.12 and AI_KIT_DIR, the kit at the pinned commit, whose pr_gates.py the steps below run.
       - name: The kit's spec tools at the pinned commit (pr_gates.py)
-        uses: ChristianPrzybulinski/agent-rules-kit/platforms/ci/actions/spec-tools@25a271e50af36ccff72ee8dd6c2923fe423cc99d  # v17.0.0
+        uses: ChristianPrzybulinski/agent-rules-kit/platforms/ci/actions/spec-tools@28f4187ee34778fc5e4876c5825a99a534185c75  # v19.0.0
         with:
           checks: none
       - name: Gate report (step summary + job result)
